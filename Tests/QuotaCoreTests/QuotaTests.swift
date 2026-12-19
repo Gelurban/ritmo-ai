@@ -40,3 +40,12 @@ private func quota(_ fraction: Double, hoursLeft: Double = 84) throws -> Quota {
     #expect(Quota(remaining: .nan, resetsAt: nil, duration: week, checkedAt: now) == nil)
     #expect(Quota(remaining: -1, resetsAt: nil, duration: week, checkedAt: now) == nil)
 }
+
+@Test func exhaustedWithoutKnownReset() throws {
+    let zero = try #require(Quota(remaining: 0, resetsAt: nil, duration: week, checkedAt: now))
+    #expect(zero.pace(at: now) == .exhausted)
+    #expect(zero.pace(at: now.addingTimeInterval(-1)) == nil)
+    #expect(try quota(0, hoursLeft: 0).pace(at: now) == nil)
+    #expect(try quota(0, hoursLeft: 169).pace(at: now) == nil)
+    #expect(try quota(0, hoursLeft: 168).pace(at: now) == .exhausted)
+}

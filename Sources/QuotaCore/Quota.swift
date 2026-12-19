@@ -32,11 +32,20 @@ public struct Quota: Equatable, Sendable {
         return seconds / duration
     }
 
+    /// The caller must validate sample freshness and provider status before calling.
     public func pace(at now: Date) -> Pace? {
+        if checkedAt <= now, remaining == 0, resetsAt == nil { return .exhausted }
         guard let target = target(at: now) else { return nil }
+        return Self.pace(remaining: remaining, target: target)
+    }
+
+    static func pace(remaining: Double, target: Double?) -> Pace? {
         if remaining == 0 { return .exhausted }
-        if remaining < target - 0.05 { return .aheadOfBudget }
-        if remaining > target + 0.05 { return .belowBudget }
+        guard let target else { return nil }
+        let points = (remaining - target) * 100
+        let tolerance = 1e-9
+        if points < -5 - tolerance { return .aheadOfBudget }
+        if points > 5 + tolerance { return .belowBudget }
         return .onBudget
     }
 

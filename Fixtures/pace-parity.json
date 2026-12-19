@@ -1,0 +1,122 @@
+{
+  "now": "2027-01-11T09:30:00Z",
+  "intervalSeconds": 300,
+  "groups": [
+    {
+      "name": "claudeWeekly", "mean": 63, "ideal": 50, "pace": "Con margen",
+      "rows": [
+        {"id":"claude-a","left":46,"ideal":25,"state":"Con margen","prediction":"28%"},
+        {"id":"claude-b","left":80,"ideal":75,"state":"A ritmo","prediction":"20%"}
+      ]
+    },
+    {
+      "name": "claudeFable", "mean": 49, "ideal": 50, "pace": "A ritmo",
+      "rows": [
+        {"id":"claude-a","left":0,"ideal":25,"state":"Agotada"},
+        {"id":"claude-b","left":98,"ideal":75,"state":"Con margen","prediction":"92%"}
+      ]
+    },
+    {
+      "name": "codexWeekly", "mean": 37, "ideal": 50, "pace": "Gasto alto",
+      "rows": [
+        {"id":"codex-r","left":20,"ideal":25,"state":"A ritmo","prediction":"1d 7h"},
+        {"id":"codex-b","left":54,"ideal":75,"state":"Gasto alto","prediction":"2d 1h"}
+      ]
+    },
+    {
+      "name": "antigravityGemini", "mean": 61, "ideal": 50, "pace": "Con margen",
+      "rows": [{"id":"agy-v","left":61,"ideal":50,"state":"Con margen","prediction":"22%"}]
+    },
+    {
+      "name": "decimals", "mean": 57.4, "ideal": 43.95, "pace": "Con margen",
+      "rows": [
+        {"left":22.3,"ideal":39.7,"state":"Gasto alto"},
+        {"left":92.5,"ideal":48.2,"state":"Con margen"}
+      ]
+    },
+    {
+      "name": "fraction", "mean": 0.2, "ideal": 50, "display": "<1%", "pace":"Gasto alto",
+      "rows": [
+        {"left":0.2,"ideal":50,"state":"Gasto alto","display":"<1%"},
+        {"left":0.2,"ideal":50,"state":"Gasto alto","display":"<1%"}
+      ]
+    },
+    {
+      "name": "missing reset", "mean": 0, "display":"0%", "pace":"Agotada",
+      "rows": [{"left":0,"state":"Agotada","display":"0%"},{"left":0,"ideal":50,"state":"Agotada","display":"0%"}]
+    },
+    {
+      "name": "missing marker", "mean": 62,
+      "rows": [{"left":64,"state":"Sin fecha de reinicio"},{"left":60,"ideal":50,"state":"Con margen"}]
+    },
+    {
+      "name": "twenty", "mean": 51, "ideal": 50, "pace":"A ritmo",
+      "rows": [{"left":50,"ideal":50,"state":"A ritmo","count":19},{"left":70,"ideal":50,"state":"Con margen"}]
+    },
+    {
+      "name": "thresholds",
+      "rows": [
+        {"left":35,"ideal":40,"state":"A ritmo"},
+        {"left":40,"ideal":35,"state":"A ritmo"},
+        {"left":34.99,"ideal":40,"state":"Gasto alto","precise":true},
+        {"left":40.01,"ideal":35,"state":"Con margen","precise":true},
+        {"left":45,"ideal":50,"state":"A ritmo"},
+        {"left":55,"ideal":50,"state":"A ritmo"},
+        {"left":44.9999999995,"ideal":50,"state":"A ritmo"},
+        {"left":55.0000000005,"ideal":50,"state":"A ritmo"},
+        {"left":44.7,"ideal":50,"state":"Gasto alto","precise":true},
+        {"left":55.3,"ideal":50,"state":"Con margen","precise":true},
+        {"left":100,"ideal":50,"state":"Con margen","display":"100%","prediction":"100%"}
+      ]
+    },
+    {
+      "name": "half points",
+      "rows": [
+        {"left":28.5,"ideal":28.5,"state":"A ritmo","display":"29%","idealLabel":"Ideal 29%"},
+        {"left":14.5,"ideal":14.5,"state":"A ritmo","display":"15%","idealLabel":"Ideal 15%"},
+        {"left":56.5,"ideal":56.5,"state":"A ritmo","display":"57%","idealLabel":"Ideal 57%"},
+        {"left":57.5,"ideal":57.5,"state":"A ritmo","display":"58%","idealLabel":"Ideal 58%"},
+        {"left":44.5,"ideal":50,"state":"Gasto alto","display":"45%","delta":"−6 pt","precise":false}
+      ]
+    },
+    {
+      "name": "half point mean", "mean":14.5, "display":"15%", "ideal":50, "pace":"Gasto alto",
+      "rows": [{"left":0,"ideal":50,"state":"Agotada"},{"left":29,"ideal":50,"state":"Gasto alto"}]
+    },
+    {
+      "name": "short forecasts",
+      "rows": [
+        {"left":5.84,"ideal":50,"state":"Gasto alto","prediction":"5h 12min"},
+        {"left":0.25,"ideal":50,"state":"Gasto alto","prediction":"12min"}
+      ]
+    },
+    {
+      "name": "time", "partial": true,
+      "rows": [
+        {"left":0,"ideal":101,"state":"Revisar fecha"},
+        {"left":80,"ideal":101,"state":"Revisar fecha"},
+        {"left":100,"ideal":100,"state":"A ritmo","prediction":"Inicio de ciclo"},
+        {"left":95,"ideal":94,"state":"A ritmo","prediction":"Inicio de ciclo"},
+        {"left":0.1,"ideal":50,"age":600,"state":"Gasto alto","prediction":"Podría agotarse pronto"},
+        {"left":60,"ideal":50,"age":601,"state":"Lectura caducada"},
+        {"left":0,"ideal":50,"age":-1,"state":"Lectura futura"},
+        {"left":40,"ideal":0,"state":"Esperando renovación"},
+        {"left":0,"ideal":50,"status":"stale","state":"Lectura caducada"},
+        {"left":50,"ideal":50,"status":"unavailable","state":"No disponible"},
+        {"state":"Sin lectura"}
+      ]
+    },
+    {
+      "name": "long interval", "intervalSeconds":1800,
+      "rows": [{"left":100,"ideal":50,"age":3600,"state":"Con margen","prediction":"100%"}]
+    },
+    {
+      "name": "DST summer", "now":"2027-03-28T00:30:00Z", "mean":60, "ideal":50,
+      "rows": [{"left":60,"reset":"2027-03-31T12:30:00Z","ideal":50,"state":"Con margen","prediction":"20%"}]
+    },
+    {
+      "name": "DST winter", "now":"2027-10-31T00:30:00Z", "mean":60, "ideal":50,
+      "rows": [{"left":60,"reset":"2027-11-03T12:30:00Z","ideal":50,"state":"Con margen","prediction":"20%"}]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pace, remainingTarget, summarize } from '../pace.js';
+import { readFileSync } from 'node:fs';
+import { pace, remainingTarget, summarize, reading, percent, renewalHistory } from '../pace.js';
 
 test('Each account contributes equally with its own time to reset', () => {
   const hour = 3600000;
@@ -42,4 +43,69 @@ test('Never mix partial or stale readings into the group pace', () => {
   assert.equal(remainingTarget(NaN,10080,0), null);
   assert.equal(remainingTarget(50,10080,51), null);
   assert.equal(remainingTarget(100,0,50), null);
+});
+
+
+const fixture = JSON.parse(readFileSync(new URL('../../Fixtures/pace-parity.json', import.meta.url)));
+for (const group of fixture.groups) {
+  test('Shared pace fixture · ' + group.name, () => {
+    const now = Date.parse(group.now ?? fixture.now);
+    const results = [];
+    for (const row of group.rows) {
+      const key = group.name === 'claudeFable' ? 'fable'
+        : group.name === 'antigravityGemini' ? 'gemini-weekly' : 'weekly';
+      const resetsAt = row.reset ?? (row.ideal == null ? null
+        : new Date(now + row.ideal * 6048000).toISOString());
+      const account = {
+        id: row.id, status: row.status ?? 'ok', checkedAt: new Date(now - (row.age ?? 0) * 1000).toISOString(),
+        windows: row.left == null ? [] : [{ key, durationMinutes: 10080, resetsAt,
+          remainingPercent: row.left, usedPercent: 100 - row.left }],
+      };
+      const result = reading(account, key, now, group.intervalSeconds ?? fixture.intervalSeconds);
+      assert.equal(result.message.split(' · ')[0], row.state);
+      if (row.display) assert.equal(percent(result.left), row.display);
+      if (row.idealLabel) assert.equal('Ideal ' + percent(result.target), row.idealLabel);
+      if (row.delta) assert.equal(result.message.split(' · ')[1], row.delta);
+      if (row.prediction) assert.ok(result.message.endsWith(row.prediction));
+      if (row.precise) assert.match(result.message, /5,\d+ pt/);
+      if (result.stale || result.left == null) {
+        assert.equal(result.target, undefined);
+        assert.equal(result.message, row.state);
+      } else {
+        assert.equal(result.target, row.ideal ?? null);
+      }
+      for (let i = 0; i < (row.count ?? 1); i++) results.push(result);
+    }
+    const average = summarize(results);
+    if (group.partial) assert.equal(average, null);
+    if (group.mean != null) {
+      assert.equal(average.left, group.mean);
+      assert.equal(average.target, group.ideal ?? null);
+      if (group.pace) assert.equal(average.message.split(' · ')[0], group.pace);
+      if (group.display) assert.equal(percent(average.left), group.display);
+    }
+  });
+}
+
+test('Omitted reset survives only until a newer sample, expiry or removal', () => {
+  const now = Date.parse(fixture.now);
+  const account = {id: 'a', provider: 'claude', checkedAt: fixture.now,
+    windows: [{key:'fable', durationMinutes:10080, resetsAt: new Date(now + 60000).toISOString()}]};
+  const initial = renewalHistory([account], new Map(), now);
+  const missing = {...account, windows: []};
+  const history = renewalHistory([missing], initial, now + 60000);
+  assert.equal(history.get('a').fable, true);
+  assert.equal(reading(missing, 'fable', now + 60000, 300, history).message, 'Esperando renovación');
+  assert.equal(reading(missing, 'weekly', now + 60000, 300, history).message, 'Sin lectura');
+  assert.equal(reading(missing, 'fable', now + 86400001, 300, history).message, 'Sin lectura');
+  const next = {...missing, checkedAt: new Date(now + 61000).toISOString()};
+  const newer = renewalHistory([next], history, now + 61000);
+  assert.equal(reading(next, 'fable', now + 61000, 300, newer).message, 'Sin lectura');
+  assert.equal(renewalHistory([], history, now + 61000).size, 0);
+});
+
+test('Display ties survive floating point noise in points', () => {
+  assert.equal(percent(0.285 * 100), '29%');
+  assert.equal(percent(0.145 * 100), '15%');
+  assert.equal(pace((0.445 - 0.5) * 100, 0).delta, '−6 pt');
 });
