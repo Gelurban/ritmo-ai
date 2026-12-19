@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 
 const page = readFileSync(new URL('./index.html', import.meta.url));
 const script = readFileSync(new URL('./dashboard.js', import.meta.url));
+const pace = readFileSync(new URL('./pace.js', import.meta.url));
 const css = readFileSync(new URL('./style.css', import.meta.url));
 
 export function makeServer(config, db) {
@@ -26,6 +27,7 @@ export function makeServer(config, db) {
       switch (url.pathname) {
         case '/': return send(200, page, 'text/html');
         case '/dashboard.js': return send(200, script, 'text/javascript');
+        case '/pace.js': return send(200, pace, 'text/javascript');
         case '/style.css': return send(200, css, 'text/css');
         case '/v1/quotas': return send(200, db.snapshot(config, Date.now()));
         case '/v1/history': {

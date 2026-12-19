@@ -1,3 +1,5 @@
+import { remainingTarget, pace, summarize } from './pace.js';
+
 const $ = selector => document.querySelector(selector);
 const clock = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
 const resetClock = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
@@ -28,13 +30,13 @@ function reading(account, key, now) {
   const stale = account.status !== 'ok' || now - sampled > snapshot.intervalSeconds * 2000;
   const r = { account, left, reset, stale };
   if (stale) return { ...r, message: 'Última lectura hace ' + duration(now - sampled) };
-  if (!Number.isFinite(reset)) return { ...r, message: 'Sin fecha de reinicio' };
+  r.target = remainingTarget(reset, w.durationMinutes, now);
+  if (r.target == null) return { ...r, message: 'Sin fecha de reinicio' };
   const span = w.durationMinutes * 60000;
-  r.target = Math.min(100, 100 * (reset - now) / span);
   const elapsed = span - (reset - sampled);
-  const gap = left - r.target;
-  const delta = Math.abs(gap) <= 5 ? 'A ritmo' : (gap > 0 ? '+' : '−') + round(Math.abs(gap)) + ' pt';
-  r.tone = gap > 5 ? 'good' : gap < -5 ? 'bad' : '';
+  const indicator = pace(left, r.target);
+  const delta = indicator.tone ? indicator.delta : 'A ritmo';
+  r.tone = indicator.tone;
   if (left === 0) return { ...r, tone: 'empty', message: 'Cuota agotada' };
   if (elapsed < 12 * 3600000) return { ...r, message: delta + ' · Inicio de ciclo' };
   const usedPerMs = w.usedPercent / elapsed;
@@ -67,19 +69,40 @@ function track(r, now) {
   return block;
 }
 
+function addSummary(title, readings, key) {
+  const average = summarize(readings);
+  const summary = el('div', 'summary');
+  const label = !average ? 'Datos parciales' : readings.length > 1 ? 'de media'
+    : key === 'gemini-weekly' ? 'Gemini' : 'disponible';
+  const captions = el('span', 'captions', label);
+  summary.append(el('b', '', average ? round(average.left) + '%' : '—'), captions);
+  title.append(summary);
+
+  // A single subscription already shows its own pace in the account bar.
+  if (!average || readings.length < 2) return;
+  if (average.target == null) {
+    title.append(el('p', 'pace-note', 'Ritmo sin calcular'));
+    return;
+  }
+  const ideal = 'Ideal ' + round(average.target) + '%';
+  captions.append(el('span', 'ideal', ideal));
+  const meter = el('div', 'pace-track');
+  meter.style.setProperty('--fill', average.left + '%');
+  meter.style.setProperty('--at', average.target + '%');
+  meter.setAttribute('aria-hidden', 'true');
+  meter.title = 'Cuota media disponible frente al tiempo medio que queda de la semana';
+  const status = el('p', 'pace-note ' + average.tone, average.message);
+  title.append(meter, status);
+}
+
 function row(accounts, key, icon, name, now) {
   const list = accounts.map(a => reading(a, key, now));
   const group = el('div', 'row');
   const title = el('div','title');
   const h3 = el('h3','');
   h3.append(el('span','',icon), name);
-  const summary = el('div','summary');
-  const available = list.filter(r => r.left != null && !r.stale);
-  const avg = available.reduce((sum,r) => sum + r.left,0) / available.length;
-  const complete = available.length === list.length;
-  summary.append(el('b','',complete ? round(avg)+'%' : '—'),
-    !complete ? 'Datos parciales' : list.length > 1 ? 'de media' : key === 'gemini-weekly' ? 'Gemini' : 'disponible');
-  title.append(h3, summary);
+  title.append(h3);
+  addSummary(title, list, key);
   const tracks = el('div', 'accounts');
   for (const r of list) tracks.append(track(r, now));
   group.append(title, tracks);
