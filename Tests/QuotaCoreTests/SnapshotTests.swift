@@ -2,6 +2,44 @@ import Foundation
 import Testing
 import QuotaCore
 
+@Test func bankedResetsExpireIndividuallyAndPreserveUnknownDates() {
+    let now = DemoFixture.reference
+    let first = now.addingTimeInterval(48 * 3600)
+    let second = first.addingTimeInterval(60)
+    let credits = BankedResets(availableCount: 2, expirations: [second, first])
+    #expect(credits.nextExpiration == first)
+    #expect(!credits.isExpiringSoon(at: now.addingTimeInterval(-1)))
+    #expect(credits.isExpiringSoon(at: now))
+    #expect(credits.active(at: first.addingTimeInterval(-1)) == credits)
+    #expect(credits.active(at: first) == BankedResets(availableCount: 1, expirations: [second]))
+    #expect(credits.expiresIn(at: first) == 60)
+    #expect(credits.active(at: second) == nil)
+    #expect(!credits.isExpiringSoon(at: second))
+    let partial = BankedResets(availableCount: 3, expirations: [first, first])
+    #expect(partial.active(at: first) == BankedResets(availableCount: 1))
+    #expect(partial.expiresIn(at: first) == nil)
+    #expect(!partial.isExpiringSoon(at: first))
+}
+
+@Test func providerHelpIncludesOnlyActiveResetsWithoutChangingAlerts() {
+    let now = DemoFixture.reference
+    let expiration = now.addingTimeInterval(120)
+    let reading = QuotaReading(accountID: "a", alias: "Personal", group: .codexWeekly, token: "a",
+                               quota: Quota(remaining: 0, resetsAt: nil, duration: 600, checkedAt: now),
+                               bankedResets: BankedResets(availableCount: 1, expirations: [expiration]))
+    func provider(at date: Date) -> ProviderSummary {
+        QuotaSnapshot(readings: [reading], at: date, interval: 300).providers[0]
+    }
+    let live = provider(at: now)
+    #expect(live.alert == .exhausted)
+    #expect(live.help.contains("Codex Personal tiene 1 reinicio guardado. Caduca en 2 minutos"))
+    #expect(provider(at: now.addingTimeInterval(1)).help.contains("Caduca en 1 minuto."))
+    #expect(provider(at: now.addingTimeInterval(61)).help.contains("Caduca en menos de un minuto."))
+    #expect(live.help(useIndices: true).contains("Codex 1 tiene 1 reinicio guardado"))
+    #expect(!live.help(useIndices: true).contains("Personal"))
+    #expect(!provider(at: expiration).help.contains("guardado"))
+}
+
 @Test func demoUsesIndependentCycles() throws {
     let demo = DemoFixture.snapshot
     let time = Calendar.current.dateComponents([.hour, .minute], from: demo.date)

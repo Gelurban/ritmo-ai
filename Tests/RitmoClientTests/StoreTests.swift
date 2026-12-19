@@ -160,6 +160,9 @@ struct Sandbox {
     var payload = try #require(cache["snapshot"] as? [String: Any])
     var accounts = try #require(payload["accounts"] as? [[String: Any]])
     accounts[0]["invalidKeys"] = nil
+    var windows = try #require(accounts[0]["windows"] as? [[String: Any]])
+    for index in windows.indices { windows[index]["resetCredits"] = nil }
+    accounts[0]["windows"] = windows
     payload["accounts"] = accounts
     cache["snapshot"] = payload
     try JSONSerialization.data(withJSONObject: cache).write(to: box.cacheFile)
@@ -168,6 +171,7 @@ struct Sandbox {
     #expect(!state.settings.menuBarCompact && !state.settings.showAliasesInWidgets)
     let restored = try #require(state.cache)
     #expect(restored.snapshot.accounts[0].invalidKeys.isEmpty)
+    #expect(restored.snapshot.accounts[0].windows.allSatisfy { $0.resetCredits == nil })
     #expect(restored.fableAccounts == ["a"])
     #expect(restored.rowTokens.count == 2)
     #expect(try box.cache().rowTokens == restored.rowTokens)

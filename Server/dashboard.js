@@ -34,6 +34,11 @@ function track(r, now) {
   const message = r.stale && Number.isFinite(r.sampled)
     ? r.message + ' · ' + clock.format(r.sampled) : r.message;
   block.append(bar, el('p', r.tone || '', message));
+  if (r.badge) {
+    const badge = el('p', r.badge.urgent ? 'banked urgent' : 'banked', '↻ ' + r.badge.label);
+    if (r.badge.next != null) badge.title = 'Caduca el ' + resetClock.format(r.badge.next);
+    block.append(badge);
+  }
   return block;
 }
 

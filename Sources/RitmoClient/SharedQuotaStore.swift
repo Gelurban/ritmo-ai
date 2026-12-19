@@ -166,7 +166,8 @@ public struct QuotaCache: Codable, Sendable {
                     checkedAt: account.checkedAt,
                     knownReset: resetSamples[key].flatMap {
                         visible($0, key.accountID) ? knownResets[key] : nil
-                    }
+                    },
+                    bankedResets: quota == nil ? nil : window?.resetCredits
                 )
             }
         }

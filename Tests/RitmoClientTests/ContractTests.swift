@@ -110,6 +110,38 @@ func data(_ accounts: [String] = [account()], interval: Int = 300, generated: St
     #expect(group.average == nil)
 }
 
+@Test func resetCreditsAreOptionalAndIsolatedFromQuotaValidation() throws {
+    func window(_ credits: String?) -> String {
+        guard let credits else { return weekly }
+        return weekly.dropLast() + ",\"resetCredits\":" + credits + "}"
+    }
+    let valid = #"{"availableCount":3,"expirations":["2027-01-11T09:32:00Z","2027-01-11T09:31:00.000Z"]}"#
+    let inputs: [String?] = [
+        nil, "null", "false", #"{"availableCount":1,"expirations":["bad"]}"#,
+        #"{"availableCount":0,"expirations":["2027-01-11T09:32:00Z"]}"#,
+        #"{"availableCount":-1,"expirations":[]}"#, #"{"availableCount":"2","expirations":[]}"#
+    ]
+    for input in inputs {
+        let payload = try SnapshotParser.parse(data([
+            account(provider: "codex", windows: [window(input)]),
+            account("b", provider: "codex", windows: [window(valid)])
+        ]))
+        #expect(payload.accounts.allSatisfy { $0.invalidKeys.isEmpty && $0.windows.count == 1 })
+        let first = try #require(payload.accounts[0].windows.first)
+        #expect(first.resetCredits == nil && first.remainingPercent == 46)
+        #expect(first.resetsAt == now.addingTimeInterval(300))
+        let expected = BankedResets(availableCount: 3, expirations: [now.addingTimeInterval(60), now.addingTimeInterval(120)])
+        #expect(payload.accounts[1].windows.first?.resetCredits == expected)
+    }
+    let box = try Sandbox()
+    defer { try? box.clean() }
+    try box.activate(data([account(provider: "codex", windows: [window(valid)])]))
+    let cache = try box.cache()
+    let midway = cache.evaluate(at: now.addingTimeInterval(60)).groups[0].rows[0]
+    #expect(midway.bankedResets == BankedResets(availableCount: 2, expirations: [now.addingTimeInterval(120)]))
+    #expect(cache.evaluate(at: now.addingTimeInterval(120)).groups[0].rows[0].bankedResets == BankedResets(availableCount: 1))
+}
+
 @Test func badSampleDateAndRepeatedUnknownWindowsAreLocal() throws {
     let extra = #"{"key":"future-window"}"#
     let payload = try SnapshotParser.parse(data([

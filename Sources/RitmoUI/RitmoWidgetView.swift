@@ -101,6 +101,9 @@ public struct RitmoWidgetView: View {
                         Text("— " + group.missing)
                         Spacer(minLength: 0)
                     }
+                    if family == .systemMedium && group.hasBankedResets {
+                        Text("↻+").bold().accessibilityLabel("Hay reinicios guardados")
+                    }
                     alert(group)
                 }
                 .opacity(group.historical ? faded : 1)
@@ -163,7 +166,7 @@ public struct RitmoWidgetView: View {
     private func account(_ row: WidgetPresentation.Row, in group: QuotaGroup, wide: Bool) -> some View {
         Link(destination: row.url) {
             VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
+                HStack(spacing: row.bankedLabel == nil ? 6 : 4) {
                     Text(row.name).bold()
                         .frame(minWidth: 18, maxWidth: 34, minHeight: 17)
                         .overlay(Capsule().stroke(fullColor ? group.provider.tint : ink, lineWidth: 1))
@@ -173,8 +176,14 @@ public struct RitmoWidgetView: View {
                     } else {
                         Spacer(minLength: 0)
                     }
+                    if family != .systemMedium, let label = row.bankedLabel {
+                        BankedResetBadge(label: label, urgent: row.bankedUrgent, compact: true)
+                            .frame(maxWidth: 52).layoutPriority(1)
+                    }
                     if wide {
-                        if let reset = row.reset { Text("↻ " + reset).foregroundStyle(secondaryInk) }
+                        if let reset = row.reset {
+                            Text("↻ " + reset).foregroundStyle(secondaryInk).layoutPriority(1)
+                        }
                     } else {
                         Text(row.detail).foregroundStyle(row.historical ? secondaryInk : color(row.summary))
                             .frame(width: row.summary == nil ? 150 : 115, alignment: .trailing)

@@ -48,6 +48,7 @@ struct WidgetReloadDigest: Equatable {
         let remaining: Double?
         let status: ReadingStatus
         let reset: Date?
+        let bankedResets: BankedResets?
 
         init(_ row: QuotaRow, showAlias: Bool) {
             let reading = row.reading
@@ -59,6 +60,7 @@ struct WidgetReloadDigest: Equatable {
             remaining = reading.quota?.remaining
             status = reading.status
             reset = reading.quota?.resetsAt ?? reading.knownReset
+            bankedResets = row.bankedResets
         }
     }
 

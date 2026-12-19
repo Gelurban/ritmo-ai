@@ -171,15 +171,22 @@ public struct RitmoPanelView: View {
             Button {
                 state.toggle(row.id)
             } label: {
-                HStack(spacing: 7) {
-                    AccountMeter(row: row, displayAlias: row.displayAlias(useIndices: useIndices))
-                    Text(row.summary == nil ? row.reading.checkedAt.map(Format.time) ?? "—" : "↻ " + row.reset).foregroundStyle(Color.muted).frame(width: 65)
-                    Text(row.prediction).foregroundStyle(row.summary?.pace?.color ?? .muted)
-                        .frame(width: 105, alignment: .trailing)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 7) {
+                        AccountMeter(row: row, displayAlias: row.displayAlias(useIndices: useIndices))
+                        Text(row.summary == nil ? row.reading.checkedAt.map(Format.time) ?? "—" : "↻ " + row.reset)
+                            .foregroundStyle(Color.muted).frame(width: 65)
+                        Text(row.prediction).foregroundStyle(row.summary?.pace?.color ?? .muted)
+                            .frame(width: 105, alignment: .trailing)
+                    }
+                    .frame(height: 30)
+                    if let credits = row.resetPresentation {
+                        BankedResetBadge(label: credits.panelLabel, urgent: credits.urgent)
+                            .padding(.leading, 32).padding(.bottom, 3)
+                    }
                 }
                 .font(.system(size: min(13, textSize - 0.5), weight: .medium))
                 .lineLimit(1).minimumScaleFactor(0.85)
-                .frame(height: 30)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -213,6 +220,18 @@ public struct RitmoPanelView: View {
                 Text(row.unavailableLabel)
                 if let date = row.reading.checkedAt {
                     Text("Lectura " + Format.time(date)).foregroundStyle(Color.muted)
+                }
+            }
+            if let credits = row.resetPresentation {
+                Divider()
+                HStack {
+                    Text("Reinicios guardados").bold()
+                    Spacer()
+                    Text(credits.total)
+                }
+                let lines = credits.details()
+                ForEach(lines.indices, id: \.self) { index in
+                    Text(lines[index]).foregroundStyle(Color.muted)
                 }
             }
         }

@@ -30,6 +30,19 @@ public struct QuotasPayload: Codable, Sendable {
         public let usedPercent: Double
         public let remainingPercent: Double
         public let resetsAt: Date?
+        public let resetCredits: BankedResets?
+
+        public init(from decoder: Decoder) throws {
+            let fields = try decoder.container(keyedBy: CodingKeys.self)
+            key = try fields.decode(String.self, forKey: .key)
+            durationMinutes = try fields.decode(Double.self, forKey: .durationMinutes)
+            usedPercent = try fields.decode(Double.self, forKey: .usedPercent)
+            remainingPercent = try fields.decode(Double.self, forKey: .remainingPercent)
+            resetsAt = try fields.decodeIfPresent(Date.self, forKey: .resetsAt)
+            // Both v1 and legacy caches may omit this independent extension.
+            let credits = try? fields.decodeIfPresent(BankedResets.self, forKey: .resetCredits)
+            resetCredits = credits.flatMap { $0.availableCount > 0 ? $0 : nil }
+        }
 
         var valid: Bool {
             durationMinutes > 0 && (durationMinutes * 60).isFinite &&

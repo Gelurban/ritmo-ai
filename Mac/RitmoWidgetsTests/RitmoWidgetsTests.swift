@@ -11,11 +11,15 @@ private let origin = try! ServerOrigin("https://widget.invalid")
 private func at(_ seconds: TimeInterval) -> Date { now.addingTimeInterval(seconds) }
 
 private func payload(generated: Double = 0, checked: Double = 0, secondChecked: Double? = nil,
-                     fableReset: Double = 90_000, partial: Bool = false, interval: Int = 300) -> Data {
-    func window(_ key: String, _ amount: Int, reset: Double = 95_000) -> String {
-        """
+                     fableReset: Double = 90_000, partial: Bool = false, interval: Int = 300,
+                     creditExpirations: [Double] = []) -> Data {
+    func window(_ key: String, _ amount: Int, reset: Double = 95_000, expirations: [Double] = []) -> String {
+        let dates = expirations.map { "\"\(at($0).ISO8601Format())\"" }.joined(separator: ",")
+        let credits = expirations.isEmpty ? "" :
+            #","resetCredits":{"availableCount":\#(expirations.count),"expirations":[\#(dates)]}"#
+        return """
         {"key":"\(key)","durationMinutes":10080,"usedPercent":\(100-amount),"remainingPercent":\(amount),
-         "resetsAt":"\(at(reset).ISO8601Format())"}
+         "resetsAt":"\(at(reset).ISO8601Format())"\(credits)}
         """
     }
     func account(_ index: Int, _ provider: String, _ sample: Double, _ windows: [String]) -> String {
@@ -27,7 +31,7 @@ private func payload(generated: Double = 0, checked: Double = 0, secondChecked: 
     let accounts = [
         account(1, "claude", checked, [window("weekly", 46), window("fable", 0, reset: fableReset)]),
         account(2, "claude", secondChecked ?? checked, [window("weekly", 80)] + (partial ? [] : [window("fable", 98)])),
-        account(3, "codex", checked, [window("weekly", 20)])
+        account(3, "codex", checked, [window("weekly", 20, expirations: creditExpirations)])
     ]
     return Data("""
     {"version":1,"intervalSeconds":\(interval),"generatedAt":"\(at(generated).ISO8601Format())",
@@ -166,6 +170,35 @@ private extension WidgetPlan {
     #expect(normal.entries.last?.date == at(86_400) && normal.entries.last?.content == nil)
     let future = try await h.plan(payload(checked: 100))
     #expect(future.entries.last?.date == at(86_400))
+}
+
+@Test func bankedExpirationsDriveLiveAndFrozenEntriesAndReload() async throws {
+    let h = try Harness()
+    defer { h.clean() }
+    let plan = try await h.plan(payload(creditExpirations: [300, 900]), family: .systemLarge)
+    #expect(plan.reload == at(900))
+    #expect(plan.entries.map(\.date) == [now, at(300), at(600), at(900), at(86_400)])
+    #expect(try plan.content(at: 299).groups[2].rows[0].bankedLabel == "+2 · 5m")
+    #expect(try plan.content(at: 300).groups[2].rows[0].bankedLabel == "+1 · 10m")
+    let frozen = try plan.content(at: 899).groups[2].rows[0]
+    #expect(frozen.historical && frozen.bankedLabel == "+1" && !frozen.bankedUrgent)
+    #expect(!frozen.spoken.lowercased().contains("caduca en"))
+    let expired = try plan.content(at: 900).groups[2]
+    #expect(!expired.hasBankedResets && expired.rows[0].bankedLabel == nil)
+    #expect(!expired.rows[0].spoken.contains("guardado") && expired.average?.percentage == "20%")
+    let other = await h.provider.plan(for: .claude, family: .systemMedium)
+    #expect(other.reload == at(1_200) && !other.entries.contains { $0.date == at(300) })
+    #expect(await h.transport.calls == 1)
+}
+
+@Test func nearbyBankedExpirationsRespectMinimumEntrySpacing() async throws {
+    let h = try Harness()
+    defer { h.clean() }
+    let plan = try await h.plan(payload(creditExpirations: [0, 299, 900, 905]), family: .systemMedium)
+    #expect(plan.reload == at(900))
+    #expect(plan.entries.map(\.date) == [now, at(600), at(900), at(86_400)])
+    #expect(try plan.content(at: 0).groups[2].hasBankedResets)
+    #expect(try !plan.content(at: 900).groups[2].hasBankedResets)
 }
 
 @Test func reloadPolicyUsesResetsAndRetention() async throws {

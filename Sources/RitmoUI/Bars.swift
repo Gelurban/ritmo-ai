@@ -110,6 +110,26 @@ public struct GroupPaceBarView: View {
     }
 }
 
+struct BankedResetBadge: View {
+    let label: String
+    let urgent: Bool
+    var compact = false
+    @Environment(\.widgetRenderingMode) private var mode
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        let amber = Color(red: 1, green: 0.79, blue: 0.38)
+        let color = mode != .fullColor ? Color.primary : urgent ? amber : Color.white
+        Text(label)
+            .font(.system(size: compact ? 10 : 11.5, weight: urgent ? .bold : .semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, compact ? 4 : 7)
+            .padding(.vertical, 2)
+            .background(color.opacity(urgent ? 0.16 : 0.09), in: Capsule())
+            .overlay(Capsule().strokeBorder(color.opacity(urgent || contrast == .increased ? 0.6 : 0)))
+    }
+}
+
 struct AccountMeter: View {
     let row: QuotaRow
     let displayAlias: String

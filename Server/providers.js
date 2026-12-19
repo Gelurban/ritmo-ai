@@ -33,7 +33,26 @@ export function claudeWindows(data) {
 export function codexWindows(data) {
   const limits = data?.rateLimits;
   const w = [limits?.primary, limits?.secondary].find(w => w?.windowDurationMins === week);
-  return [windowOf('weekly', w?.usedPercent, w?.resetsAt)].filter(Boolean);
+  const weekly = windowOf('weekly', w?.usedPercent, w?.resetsAt);
+  if (!weekly) return [];
+  const { availableCount, credits } = data?.rateLimitResetCredits ?? {};
+  if (Number.isSafeInteger(availableCount) && availableCount > 0) {
+    // The provider may return only part of the list. Never persist credit metadata.
+    const expirations = [];
+    for (const credit of Array.isArray(credits) ? credits : []) {
+      if (credit?.status !== 'available') continue;
+      const value = credit.expiresAt;
+      const time = typeof value === 'string' ? Date.parse(value)
+        : Number.isFinite(value) ? value * 1000 : NaN;
+      if (Math.abs(time) <= 8.64e15) expirations.push(time);
+    }
+    weekly.resetCredits = {
+      availableCount,
+      expirations: expirations.sort((a, b) => a - b).slice(0, availableCount)
+        .map(time => new Date(time).toISOString()),
+    };
+  }
+  return [weekly];
 }
 
 export function geminiWindows(data) {

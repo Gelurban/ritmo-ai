@@ -65,6 +65,8 @@ p { font-size: 13px; line-height: 1.35; margin-top: 8px; color: var(--secondary)
 .good { color: #8bddc1 }
 .bad { color: #ffab90 }
 .empty { color: #ff8377 }
+.banked { width: fit-content; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 550; color: var(--badge); background: rgb(var(--rgb)/.1) }
+.banked.urgent { color: #ffd080; background: #ffbc431a }
 footer { margin-top: 22px; flex-wrap: wrap }
 @media(max-width:720px) {
   main { padding: 22px 15px }

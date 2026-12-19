@@ -14,6 +14,8 @@ public struct WidgetPresentation: Sendable {
         public let historical: Bool
         public let detail: String
         public let reset: String?
+        public let bankedLabel: String?
+        public let bankedUrgent: Bool
         public let difference: String?
         public let percentage: String
 
@@ -26,6 +28,10 @@ public struct WidgetPresentation: Sendable {
             percentage = summary?.percentage ?? row.historicalRemaining.map(Format.percent) ?? "—"
             difference = row.summary?.delta
             reset = row.secondsLeft.map(Format.duration)
+            // Only the quota can be frozen. Credits always come from the current entry.
+            let credits = row.resetPresentation
+            bankedLabel = credits?.widgetLabel
+            bankedUrgent = credits?.urgent ?? false
             if let date = row.reading.checkedAt, historical {
                 let time = Format.time(date)
                 detail = frozen == nil ? row.unavailableLabel + " · " + time : "Lectura " + time
@@ -41,6 +47,7 @@ public struct WidgetPresentation: Sendable {
         public let average: PaceSummary?
         public let historical: Bool
         public let exhausted: Bool
+        public let hasBankedResets: Bool
         public let missing: String
         public let rows: [Row]
         public let hidden: Int
@@ -120,6 +127,7 @@ public struct WidgetPresentation: Sendable {
             let waiting = group.rows.contains { $0.availability == .awaitingReset }
             return Section(id: group.id, average: group.average ?? (canFreeze ? base?.average : nil),
                            historical: historical, exhausted: group.rows.contains { $0.summary?.pace == .exhausted },
+                           hasBankedResets: group.rows.contains { $0.bankedResets != nil },
                            missing: waiting ? ReadingAvailability.awaitingReset.label : group.missingLabel,
                            rows: rows, hidden: budget == 0 ? 0 : group.rows.count - rows.count)
         }

@@ -121,10 +121,11 @@ final class RitmoAppModel {
         let now = clock()
         nextLocalUpdate = nil
         guard panel.connection.isActive else { return }
-        let reset = snapshot.groups.flatMap(\.rows).compactMap {
-            $0.reading.quota?.resetsAt ?? $0.reading.knownReset
-        }.filter { $0 > snapshot.date }.min()
-        let local = min(now.addingTimeInterval(60), reset ?? .distantFuture)
+        let rows = snapshot.groups.flatMap(\.rows)
+        let reset = rows.compactMap { $0.reading.quota?.resetsAt ?? $0.reading.knownReset }
+            .filter { $0 > snapshot.date }.min()
+        let expiration = rows.compactMap { $0.bankedResets?.nextExpiration }.min()
+        let local = min(now.addingTimeInterval(60), reset ?? .distantFuture, expiration ?? .distantFuture)
         nextLocalUpdate = local
         let deadline = min(local, nextPoll ?? .distantFuture)
         timer = Task { [weak self] in

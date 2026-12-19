@@ -93,3 +93,59 @@ test('A newer sample from an authenticated client supersedes a prior failed poll
   writer.record('alpha',claudeWindows(usage),now+1000);
   assert.equal(db.snapshot(config,now+2000).accounts[0].status,'ok');
 });
+
+function codexCredits(availableCount, credits) {
+  return codexWindows({
+    rateLimits: { secondary: { usedPercent: 40, windowDurationMins: 10080, resetsAt: reset } },
+    rateLimitResetCredits: { availableCount, credits },
+  });
+}
+
+test('Codex keeps the authoritative count and only known dates of available credits', () => {
+  const values = codexCredits(5, [
+    { status: 'available', expiresAt: '2027-01-03T02:00:00+02:00', resetType: 'unknown' },
+    { status: 'redeemed', expiresAt: 1 }, { status: 'redeeming', expiresAt: 2 },
+    { status: 'unknown', expiresAt: 3 }, { status: 'available', expiresAt: null },
+    { status: 'available' }, { status: 'available', expiresAt: 1800000000, resetType: 'codexRateLimits' },
+  ]);
+  assert.deepEqual(values[0].resetCredits, { availableCount: 5,
+    expirations: ['2027-01-03T00:00:00.000Z', new Date(1800000000000).toISOString()].sort() });
+  for (const credits of [null, [], [{status:'available', expiresAt:'bad'}], [{status:'redeemed'}]]) {
+    assert.deepEqual(codexCredits(2, credits)[0].resetCredits, { availableCount: 2, expirations: [] });
+  }
+  for (const count of [0, -1, 0.1, '1', Infinity, null]) {
+    assert.ok(!('resetCredits' in codexCredits(count, null)[0]));
+  }
+});
+
+test('A snapshot subtracts expired dates once, retaining undated credits and original history', t => {
+  const db = store(':memory:');
+  t.after(() => db.close());
+  const dates = [now, now + 60_000].map(time => new Date(time).toISOString());
+  const credits = dates.map(expiresAt => ({ status: 'available', expiresAt }));
+  const snapshot = time => db.snapshot(config, time).accounts[0].windows[0];
+  db.record('alpha', codexCredits(3, credits), now);
+  assert.deepEqual(snapshot(now).resetCredits, { availableCount: 2, expirations: dates.slice(1) });
+  assert.deepEqual(snapshot(now + 60_000).resetCredits, { availableCount: 1, expirations: [] });
+  assert.deepEqual(db.history('alpha', 1, now)[0].windows[0].resetCredits.expirations, dates);
+  db.record('alpha', codexCredits(2, credits), now + 1);
+  assert.ok(!('resetCredits' in snapshot(now + 60_000)));
+});
+
+test('Only the credit count and expirations reach storage and the v1 response', async t => {
+  const db = store(':memory:');
+  const server = makeServer({...config, accounts:[{...account, provider:'codex'}]}, db);
+  t.after(() => { server.close(); db.close(); });
+  db.record('alpha', codexCredits(1, [{ status: 'available', expiresAt: reset,
+    id: 'opaque-id', title: 'private-title', description: 'private-description', grantedAt: 123 }]), now);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const response = await fetch('http://127.0.0.1:' + server.address().port + '/v1/quotas',
+    { headers: { 'tailscale-user-login': config.tailscaleUser } });
+  const result = await response.json();
+  assert.equal(result.version, 1);
+  for (const sample of [db.history('alpha', 1, now)[0], result.accounts[0]]) {
+    assert.deepEqual(sample.windows[0].resetCredits, { availableCount: 1, expirations: [reset] });
+    assert.doesNotMatch(JSON.stringify(sample.windows), /"id"|opaque-id|title|description|grantedAt/);
+  }
+});

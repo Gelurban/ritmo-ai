@@ -11,13 +11,17 @@ private let first = "https://first.invalid:8446"
 private let second = "https://second.invalid"
 
 private func payload(count: Int = 5, pending: Bool = false, remaining: Int = 50, alias: String = "A",
-                     reset: TimeInterval = 180_000, reversed: Bool = false, interval: Int = 420) -> Data {
+                     reset: TimeInterval = 180_000, reversed: Bool = false, interval: Int = 420,
+                     creditExpiration: TimeInterval? = nil) -> Data {
+    let credits = creditExpiration.map {
+        #","resetCredits":{"availableCount":1,"expirations":["\#(instant.addingTimeInterval($0).ISO8601Format())"]}"#
+    } ?? ""
     let accounts = (0..<count).map { index in
         let date = pending && index == count - 1 ? "null" : "\"\(instant.ISO8601Format())\""
         return """
         {"id":"test-\(index)","provider":"codex","alias":"\(alias)\(index)","status":"ok","checkedAt":\(date),
          "windows":[{"key":"weekly","durationMinutes":10080,"usedPercent":\(100 - remaining),
-                     "remainingPercent":\(remaining),"resetsAt":"\(instant.addingTimeInterval(reset).ISO8601Format())"}]}
+                     "remainingPercent":\(remaining),"resetsAt":"\(instant.addingTimeInterval(reset).ISO8601Format())"\(credits)}]}
         """
     }
     let ordered = reversed ? Array(accounts.reversed()) : accounts
@@ -320,6 +324,30 @@ private actor Transport: RitmoTransport {
     #expect(h.rows.allSatisfy { $0.availability == .awaitingReset })
     await h.model.tick()
     #expect(h.services.reloads == 7)
+}
+
+@Test @MainActor func bankedChangesAndLocalExpirationReloadWidgetsWithoutPolling() async throws {
+    let h = try Harness()
+    defer { h.clean() }
+    await h.configure(payload(count: 1))
+    let initial = h.services.reloads
+    await h.refresh(.success(payload(count: 1, creditExpiration: 45)))
+    #expect(h.services.reloads == initial + 1)
+    #expect(h.model.nextLocalUpdate == instant.addingTimeInterval(45))
+    await h.refresh(.success(payload(count: 1, creditExpiration: 30)))
+    #expect(h.services.reloads == initial + 2)
+    #expect(h.model.nextLocalUpdate == instant.addingTimeInterval(30))
+    let calls = await h.transport.calls
+    h.advance(29)
+    await h.model.tick()
+    #expect(h.rows.first?.bankedResets?.availableCount == 1)
+    #expect(h.services.reloads == initial + 2)
+    h.advance(1)
+    await h.model.tick()
+    #expect(h.rows.first?.bankedResets == nil && h.rows.first?.summary?.percentage == "50%")
+    #expect(h.services.reloads == initial + 3)
+    #expect(h.model.nextLocalUpdate == instant.addingTimeInterval(90))
+    #expect(await h.transport.calls == calls)
 }
 
 @Test @MainActor func anotherProcessCanRecoverAnOfflineCopy() async throws {

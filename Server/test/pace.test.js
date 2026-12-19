@@ -109,3 +109,17 @@ test('Display ties survive floating point noise in points', () => {
   assert.equal(percent(0.145 * 100), '15%');
   assert.equal(pace((0.445 - 0.5) * 100, 0).delta, '−6 pt');
 });
+
+test('Dashboard labels count down to the next active expiration even between polls', () => {
+  const now = Date.parse(fixture.now), hour = 3600000;
+  const badge = (count, ...hours) => {
+    const resetCredits = { availableCount: count, expirations: hours.map(h => new Date(now + h * hour).toISOString()) };
+    const window = { key: 'weekly', remainingPercent: 0, resetCredits };
+    return reading({ status: 'ok', checkedAt: fixture.now, windows: [window] }, 'weekly', now, 300).badge;
+  };
+  assert.deepEqual(badge(1, 54), { label: '1 reinicio guardado · caduca en 2d 6h', next: now + 54 * hour, urgent: false });
+  assert.deepEqual(badge(3, 0, 18.5), { label: '2 reinicios guardados · próximo en 18h 30min', next: now + 18.5 * hour, urgent: true });
+  assert.equal(badge(1, 48).urgent, true);
+  assert.deepEqual(badge(2), { label: '2 reinicios guardados', next: null, urgent: false });
+  assert.equal(badge(1, 0), undefined);
+});

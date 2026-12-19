@@ -111,13 +111,16 @@ private struct TimelineBuilder {
         let expirations = accounts.compactMap { $0.checkedAt?.addingTimeInterval(age) }
         let ids = Set(accounts.map(\.id))
         let known = cache.knownResets.compactMap { ids.contains($0.key.accountID) ? $0.value : nil }
-        let resets = accounts.flatMap(\.windows).compactMap(\.resetsAt) + known
+        let windows = accounts.flatMap(\.windows)
+        let resets = windows.compactMap(\.resetsAt) + known
+        let creditExpirations = windows.flatMap { $0.resetCredits?.expirations ?? [] }
         let earliest = now.addingTimeInterval(Self.spacing)
         reload = min(now.addingTimeInterval(1_200), resets.filter { $0 > earliest }.min() ?? .distantFuture,
+                     creditExpirations.filter { $0 > earliest }.min() ?? .distantFuture,
                      retention.filter { $0 > now }.min() ?? .distantFuture)
         var scheduled = [now]
         var last = now
-        for event in Set(expirations + resets + retention).sorted() where event <= end {
+        for event in Set(expirations + resets + creditExpirations + retention).sorted() where event <= end {
             if event.timeIntervalSince(last) >= Self.spacing {
                 scheduled.append(event)
                 last = event

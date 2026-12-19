@@ -43,6 +43,28 @@ export function duration(ms) {
   return hours ? hours + 'h ' + mins % 60 + 'min' : mins + 'min';
 }
 
+// Also re-evaluate the last response when the dashboard is offline.
+export function activeResets(credits, now) {
+  if (!credits) return;
+  const expirations = credits.expirations.filter(iso => Date.parse(iso) > now);
+  const expired = credits.expirations.length - expirations.length;
+  const availableCount = Math.max(0, credits.availableCount - expired);
+  if (availableCount) return { availableCount, expirations };
+}
+
+export function resetBadge(credits, now) {
+  const active = activeResets(credits, now);
+  if (!active) return;
+  const count = active.availableCount;
+  const next = active.expirations.length ? Date.parse(active.expirations[0]) : null;
+  let label = count === 1 ? '1 reinicio guardado' : count + ' reinicios guardados';
+  if (next != null) {
+    const left = next - now;
+    label += (count === 1 ? ' · caduca en ' : ' · próximo en ') + (left < 60000 ? '<1min' : duration(left));
+  }
+  return { label, next, urgent: next != null && next - now <= 48 * 3600000 };
+}
+
 export function percent(value) {
   if (value == null) return '—';
   return value > 0 && value < 1 ? '<1%' : roundedPoints(value) + '%';
@@ -89,13 +111,13 @@ export function reading(account, key, now, intervalSeconds, history) {
   if (account.status !== 'ok' || age < 0 || age > intervalSeconds * 2000) {
     const message = age < 0 ? 'Lectura futura'
       : ['stale', 'ok'].includes(account.status) ? 'Lectura caducada' : 'No disponible';
-    return { account, stale: true, sampled, left, message };
+    return { account, stale: true, sampled, left, message, badge: resetBadge(w.resetCredits, now) };
   }
   const span = w.durationMinutes * 60000;
   if (reset - now > span) return { account, message: 'Revisar fecha' };
   const exhausted = left === 0;
   const target = remainingTarget(reset, w.durationMinutes, now);
-  const r = { account, left, reset, target };
+  const r = { account, left, reset, target, badge: resetBadge(w.resetCredits, now) };
   if (exhausted) return { ...r, tone: 'empty', message: 'Agotada' };
   if (target == null) return { ...r, message: 'Sin fecha de reinicio' };
   const { tone, delta, label } = pace(left, target);

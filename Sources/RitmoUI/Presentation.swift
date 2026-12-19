@@ -2,19 +2,6 @@ import Foundation
 import QuotaCore
 import SwiftUI
 
-extension QuotaGroup {
-    var name: String {
-        switch self {
-        case .claudeWeekly: "Claude"
-        case .claudeFable: "Fable"
-        case .codexWeekly: "Codex"
-        case .antigravityGemini: "Antigravity · Gemini"
-        }
-    }
-
-    var shortName: String { self == .antigravityGemini ? "Gemini" : name }
-}
-
 extension Provider {
     public var tint: Color {
         switch self {
@@ -74,29 +61,6 @@ extension PaceSummary {
     }
 }
 
-extension ProviderSummary {
-    public var help: String { help(useIndices: false) }
-
-    public func help(useIndices: Bool) -> String {
-        let name = id.weekly.shortName
-        let state = weekly?.pace?.label.lowercased() ?? "sin ritmo"
-        var parts = ["\(name) semanal \(state)"]
-        for group in groups where !group.neverReportedFable {
-            if group.id != id.weekly, group.average?.pace == .aheadOfBudget {
-                parts.append("\(group.id.name) con gasto alto")
-            }
-            for row in group.rows {
-                let account = "\(group.id.shortName) \(row.displayAlias(useIndices: useIndices))"
-                if row.summary == nil { parts.append(account + " sin lectura vigente") }
-                if row.summary?.pace == .exhausted { parts.append(account + " agotada") }
-                if row.summary?.pace == .aheadOfBudget { parts.append(account + " con gasto alto") }
-            }
-        }
-        parts.append("Disponible " + (weekly?.percentage ?? "sin dato"))
-        return parts.joined(separator: ". ") + "."
-    }
-}
-
 extension GroupSummary {
     var missingLabel: String {
         if neverReportedFable { return "sin lectura" }
@@ -104,9 +68,79 @@ extension GroupSummary {
     }
 }
 
+/// Dates have already been filtered for this row's evaluation time and widget interval.
+struct BankedResetPresentation {
+    let resets: BankedResets
+    let now: Date
+    let historical: Bool
+
+    var urgent: Bool { !historical && resets.isExpiringSoon(at: now) }
+
+    private var seconds: TimeInterval? {
+        historical ? nil : resets.nextExpiration?.timeIntervalSince(now)
+    }
+
+    private func duration(_ seconds: TimeInterval) -> String {
+        seconds < 60 ? "<1min" : Format.duration(seconds)
+    }
+
+    var panelLabel: String {
+        let single = resets.availableCount == 1
+        let count = single ? "↻ +1 guardado" : "↻ +\(resets.availableCount) guardados"
+        if historical, let next = resets.nextExpiration {
+            return count + (single ? " · caduca el " : " · próximo el ") + localDate(next, locale: .autoupdatingCurrent)
+        }
+        guard let seconds else { return count }
+        return count + (single ? " · caduca en " : " · próximo en ") + duration(seconds)
+    }
+
+    var widgetLabel: String {
+        let count = "+\(resets.availableCount)"
+        guard let seconds else { return count }
+        let time = switch seconds {
+        case ..<60: "<1m"
+        case ..<3_600: "\(Int(seconds / 60))m"
+        case ..<86_400: "\(Int(seconds / 3_600))h"
+        default: "\(Int(seconds / 86_400))d"
+        }
+        return count + " · " + time
+    }
+
+    var total: String {
+        resets.availableCount == 1 ? "1 disponible" : "\(resets.availableCount) disponibles"
+    }
+
+    private func localDate(_ date: Date, locale: Locale) -> String {
+        date.formatted(.dateTime.day().month(.abbreviated).year().hour().minute().second().locale(locale))
+    }
+
+    func details(locale: Locale = .autoupdatingCurrent) -> [String] {
+        var lines = resets.expirations.map { date in
+            let local = localDate(date, locale: locale)
+            return historical ? local : "Caduca en \(duration(date.timeIntervalSince(now))) · \(local)"
+        }
+        let unknown = resets.availableCount - lines.count
+        if unknown > 0 {
+            if lines.isEmpty {
+                lines.append("Sin fecha de caducidad conocida")
+            } else {
+                let word = unknown == 1 ? "reinicio" : "reinicios"
+                lines.append("\(unknown) \(word) sin fecha de caducidad conocida")
+            }
+        }
+        return lines
+    }
+
+    func spoken(locale: Locale) -> String {
+        guard historical, let next = resets.nextExpiration else { return resets.label(at: now) }
+        let prefix = resets.availableCount == 1 ? ". Caduca el " : ". El próximo caduca el "
+        return resets.countLabel + prefix + localDate(next, locale: locale)
+    }
+}
+
 extension QuotaRow {
-    func displayAlias(useIndices: Bool) -> String {
-        useIndices ? String(accountIndex) : reading.alias
+    var resetPresentation: BankedResetPresentation? {
+        bankedResets.map { BankedResetPresentation(resets: $0, now: evaluatedAt, historical: summary == nil) }
     }
 
     var unavailableLabel: String { availability.label }
@@ -152,6 +186,7 @@ extension QuotaRow {
             if let date = reading.checkedAt { parts.append("Lectura " + Format.time(date)) }
             if let historicalRemaining { parts.append("Anterior " + Format.percent(historicalRemaining)) }
         }
+        if let resetPresentation { parts.append(resetPresentation.spoken(locale: locale)) }
         return parts.joined(separator: ". ") + "."
     }
 }

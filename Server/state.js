@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { isAbsolute } from 'node:path';
+import { activeResets } from './pace.js';
 
 export function checkConfig(config) {
   const { port, accounts, tailscaleUser, intervalSeconds } = config;
@@ -62,6 +63,12 @@ export function store(path) {
           const row = latest.get(id);
           const windows = row ? JSON.parse(row.windows).filter(w =>
             !w.resetsAt || Date.parse(w.resetsAt) > now) : [];
+          for (const window of windows) {
+            if (!window.resetCredits) continue;
+            const active = activeResets(window.resetCredits, now);
+            if (active) window.resetCredits = active;
+            else delete window.resetCredits;
+          }
           const expired = row && now - row.stamp > 2 * config.intervalSeconds * 1000;
           const status = !windows.length ? 'unavailable'
             : expired || failures.get(id) >= row.stamp ? 'stale' : 'ok';

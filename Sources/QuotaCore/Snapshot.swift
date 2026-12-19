@@ -78,12 +78,13 @@ public struct QuotaReading: Sendable {
     public let status: ReadingStatus
     public let checkedAt: Date?
     public let knownReset: Date?
+    public let bankedResets: BankedResets?
     /// Preserve this flag on an expected window if its latest sample disappears.
     public let hasReported: Bool
 
     public init(accountID: String, alias: String, group: QuotaGroup, token: String, quota: Quota?,
                 previouslyReported: Bool = false, status: ReadingStatus = .ok,
-                checkedAt: Date? = nil, knownReset: Date? = nil) {
+                checkedAt: Date? = nil, knownReset: Date? = nil, bankedResets: BankedResets? = nil) {
         self.accountID = accountID
         self.alias = alias
         self.group = group
@@ -92,6 +93,7 @@ public struct QuotaReading: Sendable {
         self.status = status
         self.checkedAt = quota?.checkedAt ?? checkedAt
         self.knownReset = knownReset
+        self.bankedResets = bankedResets
         self.hasReported = previouslyReported || quota != nil || knownReset != nil
     }
 }
@@ -141,6 +143,8 @@ public struct QuotaRow: Identifiable, Sendable {
     }
     public var id: ID { ID(accountID: reading.accountID, key: reading.group.key) }
     public let reading: QuotaReading
+    public let evaluatedAt: Date
+    public let bankedResets: BankedResets?
     public let summary: PaceSummary?
     public let secondsLeft: TimeInterval?
     public let forecast: Quota.Forecast?
@@ -159,6 +163,8 @@ public struct QuotaRow: Identifiable, Sendable {
          maximumAge: TimeInterval, validBefore: Date?) {
         self.serverIndex = serverIndex
         self.reading = reading
+        evaluatedAt = now
+        bankedResets = reading.bankedResets?.active(at: now, validBefore: validBefore)
         self.accountIndex = accountIndex
         availability = ReadingAvailability(reading, at: now, maximumAge: maximumAge, validBefore: validBefore)
         guard let quota = reading.quota, availability == .available || availability == .missingReset else {
