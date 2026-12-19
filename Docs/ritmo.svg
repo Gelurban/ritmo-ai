@@ -1,0 +1,31 @@
+<svg width="1000" height="254" viewBox="0 0 1000 254" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="name description">
+  <title id="name">Ritmo</title>
+  <desc id="description">Weekly AI quotas. Three colored bars share a white pace marker.</desc>
+  <defs>
+    <pattern id="spent" patternUnits="userSpaceOnUse" width="10" height="10">
+      <path d="M-1 1L1 -1M0 10L10 0M9 11L11 9" stroke="#424451" stroke-width="1.5"/>
+    </pattern>
+    <linearGradient id="bg" x2="1" y2=".3">
+      <stop stop-color="#0d0e13"/><stop offset="1" stop-color="#171922"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="254" rx="26" fill="url(#bg)"/>
+  <g transform="translate(60 50)">
+    <g fill="#f7f7f8" font-family="-apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif" font-size="108" font-weight="700" letter-spacing="-5">
+      <text x="0" y="98">R</text>
+      <text x="110" y="98">tmo</text>
+    </g>
+    <rect x="83" y="37" width="14" height="61" rx="5" fill="#fafafa"/>
+    <circle cx="90" cy="18" r="8" fill="#ff9567"/>
+    <text x="4" y="148" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" fill="#b9bbc7">Your weekly AI limits at a glance.</text>
+  </g>
+  <g transform="translate(524 65)">
+    <rect width="411" height="30" rx="8" fill="url(#spent)"/>
+    <rect y="47" width="411" height="30" rx="8" fill="url(#spent)"/>
+    <rect y="94" width="411" height="30" rx="8" fill="url(#spent)"/>
+    <rect width="182" height="30" rx="8" fill="#eb875a"/>
+    <rect y="47" width="340" height="30" rx="8" fill="#8fb0ff"/>
+    <rect y="94" width="254" height="30" rx="8" fill="#6acbb4"/>
+    <rect x="212" y="-10" width="9" height="144" rx="4.5" stroke="#111319" stroke-width="3" fill="white"/>
+  </g>
+</svg>
