@@ -1,0 +1,800 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		05BD439FDF1ABC77E04A24A7 /* WidgetTimelinePlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39FBBBF2C9AC7D07F58CACB6 /* WidgetTimelinePlanner.swift */; };
+		0F3D0DCA84DB28E4C59482EE /* RitmoUI in Frameworks */ = {isa = PBXBuildFile; productRef = 4034BC8F3D92E1D6484F311C /* RitmoUI */; };
+		104BBD1D8D7B3F8835C352CC /* RitmoUI in Frameworks */ = {isa = PBXBuildFile; productRef = D45750E593839F52BEA25F31 /* RitmoUI */; };
+		12BEDF379669CD5F55DAE741 /* QuotaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 7629684DBCF8AD19D46233CE /* QuotaCore */; };
+		1C8A992D996F91EC17BB1AF0 /* AppModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8315DB20A9AD55D22F7769EB /* AppModelTests.swift */; };
+		2A073B20D5AAAF567DAAD9EA /* WidgetTimelinePlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39FBBBF2C9AC7D07F58CACB6 /* WidgetTimelinePlanner.swift */; };
+		3CB69C4F7B4CAC0A489CB148 /* RitmoTimelineProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368F69B9BA9A7A4D6831413F /* RitmoTimelineProvider.swift */; };
+		65357706F8FBB036C2C5CEE6 /* SharedContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9D9BB2481E73615FF953D9 /* SharedContainer.swift */; };
+		7202B49B05F24BC7DD5F7AA0 /* RenderSnapshotsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F7D933F2423C64F3ABC1CA /* RenderSnapshotsTests.swift */; };
+		82B6DB8C9222481FA79DE0E1 /* QuotaCore in Frameworks */ = {isa = PBXBuildFile; productRef = C2B095DEE3E8CA54405FCF7C /* QuotaCore */; };
+		B146765C21FEDC9BDF87D8F7 /* RitmoWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BADA7CBBF178072C90C96E2 /* RitmoWidgets.swift */; };
+		B46AB58C8CE8445D2DC8FDEF /* RitmoClient in Frameworks */ = {isa = PBXBuildFile; productRef = 70C05995D370CF0D50E4AB93 /* RitmoClient */; };
+		B786C62EDC652058892D5B25 /* PresentationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8B6CCF17C765331C82BCAAB /* PresentationCoordinator.swift */; };
+		B7D0D4ECA0FE476825F70D3D /* SharedContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9D9BB2481E73615FF953D9 /* SharedContainer.swift */; };
+		BB8D99778FEE13480C686749 /* RitmoClient in Frameworks */ = {isa = PBXBuildFile; productRef = A71ABEDFE58BB7CC7C478CFA /* RitmoClient */; };
+		BD275A795676771E1ADE94EF /* RitmoAppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FA1B6FCAAAD527079BAFEAC /* RitmoAppModel.swift */; };
+		C48E19615160FBAE7A1284C0 /* RitmoMac.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB75F292D8AB9FDF1328E294 /* RitmoMac.swift */; };
+		CE317F5429BB9DAF23A1E6E0 /* RitmoUI in Frameworks */ = {isa = PBXBuildFile; productRef = E2AC4DE4825FA64CDB1A3D08 /* RitmoUI */; };
+		D0AF7F05CC640860A766CCC2 /* RitmoWidgetIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB9611CC5B94FCE52E86BAF /* RitmoWidgetIntent.swift */; };
+		D0B2797F5A3874CFA2EF7E1A /* RitmoTimelineProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 368F69B9BA9A7A4D6831413F /* RitmoTimelineProvider.swift */; };
+		DDC41EAD9CCB8746A4D23269 /* RitmoWidgetIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB9611CC5B94FCE52E86BAF /* RitmoWidgetIntent.swift */; };
+		E38EAA8FA1F448309074E3DA /* RitmoWidgetsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADF28B8C4CD07A68C5E93A64 /* RitmoWidgetsTests.swift */; };
+		E5D1F54FD34A0B047020D56D /* SharedContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED9D9BB2481E73615FF953D9 /* SharedContainer.swift */; };
+		E65DED4DB21C131AA4557BF4 /* RitmoClient in Frameworks */ = {isa = PBXBuildFile; productRef = 7C3E4A8A5246543602796FBE /* RitmoClient */; };
+		E79234E832CE2D1494380760 /* StatusImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE3CE20955FAFBFFB753884 /* StatusImage.swift */; };
+		EBC6F19114FFE40663B81D99 /* RitmoWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1D8D124D610AB2AD3C104812 /* RitmoWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ED741853184F60312F323D68 /* SystemServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A141B119B0C9CF2BC4D5456 /* SystemServices.swift */; };
+		EEA885854AE5F5562E39B5A6 /* RitmoMacTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30E8B03A5223783B9A39DEB /* RitmoMacTests.swift */; };
+		F0A8CDF279014179EB5E1034 /* RitmoClient in Frameworks */ = {isa = PBXBuildFile; productRef = 08C1D0BA32CAB5EF407DEB40 /* RitmoClient */; };
+		FF51C7D443460839E8A4F96D /* QuotaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 23761D0DB2F85A7F1BF23A4A /* QuotaCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		196C20726555C14E0F5103BD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CAA628CDBE68A08E02E5C27B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E8E77B5A968AFFD62DA823D2;
+			remoteInfo = RitmoWidgets;
+		};
+		D7D8EBC4A24E8036BA3D363B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CAA628CDBE68A08E02E5C27B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6AFA27DA55B45E1A61369D82;
+			remoteInfo = RitmoMac;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		D4FE83FF77C858D0F7D40F53 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				EBC6F19114FFE40663B81D99 /* RitmoWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		1D8D124D610AB2AD3C104812 /* RitmoWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RitmoWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2AB9611CC5B94FCE52E86BAF /* RitmoWidgetIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoWidgetIntent.swift; sourceTree = "<group>"; };
+		32D18E3F6CC891ADD35C8251 /* Ritmo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Ritmo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		368F69B9BA9A7A4D6831413F /* RitmoTimelineProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoTimelineProvider.swift; sourceTree = "<group>"; };
+		39FBBBF2C9AC7D07F58CACB6 /* WidgetTimelinePlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTimelinePlanner.swift; sourceTree = "<group>"; };
+		4711509B8A054A0C4387AC22 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		4BADA7CBBF178072C90C96E2 /* RitmoWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoWidgets.swift; sourceTree = "<group>"; };
+		6B3F8C84AC7177A220DE6004 /* ritmo-ai */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "ritmo-ai"; path = ..; sourceTree = SOURCE_ROOT; };
+		7AE3CE20955FAFBFFB753884 /* StatusImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusImage.swift; sourceTree = "<group>"; };
+		7FA1B6FCAAAD527079BAFEAC /* RitmoAppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoAppModel.swift; sourceTree = "<group>"; };
+		8315DB20A9AD55D22F7769EB /* AppModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelTests.swift; sourceTree = "<group>"; };
+		8A141B119B0C9CF2BC4D5456 /* SystemServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemServices.swift; sourceTree = "<group>"; };
+		9223D319FBFD7AAD332BE8FF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A8B6CCF17C765331C82BCAAB /* PresentationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationCoordinator.swift; sourceTree = "<group>"; };
+		ADF28B8C4CD07A68C5E93A64 /* RitmoWidgetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoWidgetsTests.swift; sourceTree = "<group>"; };
+		B1F0462FF730A3FBBEAA1362 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B1F7D933F2423C64F3ABC1CA /* RenderSnapshotsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderSnapshotsTests.swift; sourceTree = "<group>"; };
+		B2BBFA65B81E9EE3660415F1 /* RitmoWidgetsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RitmoWidgetsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B30E8B03A5223783B9A39DEB /* RitmoMacTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoMacTests.swift; sourceTree = "<group>"; };
+		CB75F292D8AB9FDF1328E294 /* RitmoMac.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RitmoMac.swift; sourceTree = "<group>"; };
+		ED9D9BB2481E73615FF953D9 /* SharedContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedContainer.swift; sourceTree = "<group>"; };
+		FA6A656425ACAB517E9754E9 /* RitmoMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RitmoMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0F97933A0B74EF850992E713 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E65DED4DB21C131AA4557BF4 /* RitmoClient in Frameworks */,
+				12BEDF379669CD5F55DAE741 /* QuotaCore in Frameworks */,
+				0F3D0DCA84DB28E4C59482EE /* RitmoUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1132D8DA7DFFC0ECFF7AE2C6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				82B6DB8C9222481FA79DE0E1 /* QuotaCore in Frameworks */,
+				104BBD1D8D7B3F8835C352CC /* RitmoUI in Frameworks */,
+				BB8D99778FEE13480C686749 /* RitmoClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		48AB27F21F3FD94CFB230114 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F0A8CDF279014179EB5E1034 /* RitmoClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B70111B4F1FC2A8BCC39F6B1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF51C7D443460839E8A4F96D /* QuotaCore in Frameworks */,
+				CE317F5429BB9DAF23A1E6E0 /* RitmoUI in Frameworks */,
+				B46AB58C8CE8445D2DC8FDEF /* RitmoClient in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3A5E92A60465EF5DFD701AA8 /* RitmoWidgetsTests */ = {
+			isa = PBXGroup;
+			children = (
+				ADF28B8C4CD07A68C5E93A64 /* RitmoWidgetsTests.swift */,
+			);
+			path = RitmoWidgetsTests;
+			sourceTree = "<group>";
+		};
+		4BC13C2F366560B5EEF4F3B4 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				4711509B8A054A0C4387AC22 /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		586D9671BD4207DAA41275F1 /* RitmoMacTests */ = {
+			isa = PBXGroup;
+			children = (
+				8315DB20A9AD55D22F7769EB /* AppModelTests.swift */,
+				B1F7D933F2423C64F3ABC1CA /* RenderSnapshotsTests.swift */,
+				B30E8B03A5223783B9A39DEB /* RitmoMacTests.swift */,
+			);
+			path = RitmoMacTests;
+			sourceTree = "<group>";
+		};
+		630BB991D9B043807C6CED95 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				6B3F8C84AC7177A220DE6004 /* ritmo-ai */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		730FEB13634EF889AE7F1F96 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				32D18E3F6CC891ADD35C8251 /* Ritmo.app */,
+				FA6A656425ACAB517E9754E9 /* RitmoMacTests.xctest */,
+				1D8D124D610AB2AD3C104812 /* RitmoWidgets.appex */,
+				B2BBFA65B81E9EE3660415F1 /* RitmoWidgetsTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7A584573F18921DDB1528A43 /* RitmoMac */ = {
+			isa = PBXGroup;
+			children = (
+				9223D319FBFD7AAD332BE8FF /* Info.plist */,
+				A8B6CCF17C765331C82BCAAB /* PresentationCoordinator.swift */,
+				7FA1B6FCAAAD527079BAFEAC /* RitmoAppModel.swift */,
+				CB75F292D8AB9FDF1328E294 /* RitmoMac.swift */,
+				7AE3CE20955FAFBFFB753884 /* StatusImage.swift */,
+				8A141B119B0C9CF2BC4D5456 /* SystemServices.swift */,
+			);
+			path = RitmoMac;
+			sourceTree = "<group>";
+		};
+		AFA6BA328A7F0F1F962B9B95 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				ED9D9BB2481E73615FF953D9 /* SharedContainer.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		B2C1B399C5BBC81D515B8DE0 /* RitmoWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				B1F0462FF730A3FBBEAA1362 /* Info.plist */,
+				368F69B9BA9A7A4D6831413F /* RitmoTimelineProvider.swift */,
+				2AB9611CC5B94FCE52E86BAF /* RitmoWidgetIntent.swift */,
+				4BADA7CBBF178072C90C96E2 /* RitmoWidgets.swift */,
+				39FBBBF2C9AC7D07F58CACB6 /* WidgetTimelinePlanner.swift */,
+			);
+			path = RitmoWidgets;
+			sourceTree = "<group>";
+		};
+		C3E911379D0AFDB456C221AF = {
+			isa = PBXGroup;
+			children = (
+				4BC13C2F366560B5EEF4F3B4 /* Config */,
+				630BB991D9B043807C6CED95 /* Packages */,
+				7A584573F18921DDB1528A43 /* RitmoMac */,
+				586D9671BD4207DAA41275F1 /* RitmoMacTests */,
+				B2C1B399C5BBC81D515B8DE0 /* RitmoWidgets */,
+				3A5E92A60465EF5DFD701AA8 /* RitmoWidgetsTests */,
+				AFA6BA328A7F0F1F962B9B95 /* Shared */,
+				730FEB13634EF889AE7F1F96 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		33593D0DC808375A58F5BED4 /* RitmoMacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9771979A3BB825FD579974B6 /* Build configuration list for PBXNativeTarget "RitmoMacTests" */;
+			buildPhases = (
+				1CBBF93D6C4E8E1BBE644FB1 /* Sources */,
+				48AB27F21F3FD94CFB230114 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				62EAB602813C0365945BEB33 /* PBXTargetDependency */,
+			);
+			name = RitmoMacTests;
+			packageProductDependencies = (
+				08C1D0BA32CAB5EF407DEB40 /* RitmoClient */,
+			);
+			productName = RitmoMacTests;
+			productReference = FA6A656425ACAB517E9754E9 /* RitmoMacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6AFA27DA55B45E1A61369D82 /* RitmoMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3EBFA3DD751D7397282E40BB /* Build configuration list for PBXNativeTarget "RitmoMac" */;
+			buildPhases = (
+				C9FF3FDFD657E537B06BCA1E /* Sources */,
+				B70111B4F1FC2A8BCC39F6B1 /* Frameworks */,
+				D4FE83FF77C858D0F7D40F53 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BFD10E187A0C615557F05FDD /* PBXTargetDependency */,
+			);
+			name = RitmoMac;
+			packageProductDependencies = (
+				23761D0DB2F85A7F1BF23A4A /* QuotaCore */,
+				E2AC4DE4825FA64CDB1A3D08 /* RitmoUI */,
+				70C05995D370CF0D50E4AB93 /* RitmoClient */,
+			);
+			productName = RitmoMac;
+			productReference = 32D18E3F6CC891ADD35C8251 /* Ritmo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D48D9A5914938A16C45C5D97 /* RitmoWidgetsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2C377A99EF8D77F6D365676 /* Build configuration list for PBXNativeTarget "RitmoWidgetsTests" */;
+			buildPhases = (
+				8CADCABD28F1060EABC0649B /* Sources */,
+				0F97933A0B74EF850992E713 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RitmoWidgetsTests;
+			packageProductDependencies = (
+				7C3E4A8A5246543602796FBE /* RitmoClient */,
+				7629684DBCF8AD19D46233CE /* QuotaCore */,
+				4034BC8F3D92E1D6484F311C /* RitmoUI */,
+			);
+			productName = RitmoWidgetsTests;
+			productReference = B2BBFA65B81E9EE3660415F1 /* RitmoWidgetsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		E8E77B5A968AFFD62DA823D2 /* RitmoWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C23F358BA871724BC7746734 /* Build configuration list for PBXNativeTarget "RitmoWidgets" */;
+			buildPhases = (
+				E1AB4A556CFDFE2B37AEE057 /* Sources */,
+				1132D8DA7DFFC0ECFF7AE2C6 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RitmoWidgets;
+			packageProductDependencies = (
+				C2B095DEE3E8CA54405FCF7C /* QuotaCore */,
+				D45750E593839F52BEA25F31 /* RitmoUI */,
+				A71ABEDFE58BB7CC7C478CFA /* RitmoClient */,
+			);
+			productName = RitmoWidgets;
+			productReference = 1D8D124D610AB2AD3C104812 /* RitmoWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CAA628CDBE68A08E02E5C27B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					33593D0DC808375A58F5BED4 = {
+						DevelopmentTeam = "$(RITMO_TEAM_ID)";
+					};
+					6AFA27DA55B45E1A61369D82 = {
+						DevelopmentTeam = "$(RITMO_TEAM_ID)";
+					};
+					D48D9A5914938A16C45C5D97 = {
+						DevelopmentTeam = "$(RITMO_TEAM_ID)";
+					};
+					E8E77B5A968AFFD62DA823D2 = {
+						DevelopmentTeam = "$(RITMO_TEAM_ID)";
+					};
+				};
+			};
+			buildConfigurationList = 4BA10D79AD6FDAB35EFDE959 /* Build configuration list for PBXProject "Ritmo" */;
+			developmentRegion = es;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				es,
+			);
+			mainGroup = C3E911379D0AFDB456C221AF;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				CEA6BCDECAAEF2C7BFDC3902 /* XCLocalSwiftPackageReference ".." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 730FEB13634EF889AE7F1F96 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6AFA27DA55B45E1A61369D82 /* RitmoMac */,
+				E8E77B5A968AFFD62DA823D2 /* RitmoWidgets */,
+				33593D0DC808375A58F5BED4 /* RitmoMacTests */,
+				D48D9A5914938A16C45C5D97 /* RitmoWidgetsTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1CBBF93D6C4E8E1BBE644FB1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C8A992D996F91EC17BB1AF0 /* AppModelTests.swift in Sources */,
+				7202B49B05F24BC7DD5F7AA0 /* RenderSnapshotsTests.swift in Sources */,
+				EEA885854AE5F5562E39B5A6 /* RitmoMacTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8CADCABD28F1060EABC0649B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3CB69C4F7B4CAC0A489CB148 /* RitmoTimelineProvider.swift in Sources */,
+				D0AF7F05CC640860A766CCC2 /* RitmoWidgetIntent.swift in Sources */,
+				E38EAA8FA1F448309074E3DA /* RitmoWidgetsTests.swift in Sources */,
+				E5D1F54FD34A0B047020D56D /* SharedContainer.swift in Sources */,
+				2A073B20D5AAAF567DAAD9EA /* WidgetTimelinePlanner.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C9FF3FDFD657E537B06BCA1E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B786C62EDC652058892D5B25 /* PresentationCoordinator.swift in Sources */,
+				BD275A795676771E1ADE94EF /* RitmoAppModel.swift in Sources */,
+				C48E19615160FBAE7A1284C0 /* RitmoMac.swift in Sources */,
+				B7D0D4ECA0FE476825F70D3D /* SharedContainer.swift in Sources */,
+				E79234E832CE2D1494380760 /* StatusImage.swift in Sources */,
+				ED741853184F60312F323D68 /* SystemServices.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1AB4A556CFDFE2B37AEE057 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D0B2797F5A3874CFA2EF7E1A /* RitmoTimelineProvider.swift in Sources */,
+				DDC41EAD9CCB8746A4D23269 /* RitmoWidgetIntent.swift in Sources */,
+				B146765C21FEDC9BDF87D8F7 /* RitmoWidgets.swift in Sources */,
+				65357706F8FBB036C2C5CEE6 /* SharedContainer.swift in Sources */,
+				05BD439FDF1ABC77E04A24A7 /* WidgetTimelinePlanner.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		62EAB602813C0365945BEB33 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6AFA27DA55B45E1A61369D82 /* RitmoMac */;
+			targetProxy = D7D8EBC4A24E8036BA3D363B /* PBXContainerItemProxy */;
+		};
+		BFD10E187A0C615557F05FDD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E8E77B5A968AFFD62DA823D2 /* RitmoWidgets */;
+			targetProxy = 196C20726555C14E0F5103BD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		089C91714E23834AAACB4E9E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).$(TARGET_NAME)";
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ritmo.app/Contents/MacOS/Ritmo";
+			};
+			name = Debug;
+		};
+		0944D10B5712B39BBD8107B3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Ritmo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = RitmoMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac";
+				PRODUCT_MODULE_NAME = RitmoMac;
+				PRODUCT_NAME = Ritmo;
+				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_APP_PROVISIONING_PROFILE)";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		41081A51A3321997655800A6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Ritmo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = RitmoWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac.widgets";
+				PRODUCT_NAME = RitmoWidgets;
+				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_WIDGET_PROVISIONING_PROFILE)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		54652AA86164A3702F3FA6E5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Ritmo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = RitmoWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac.widgets";
+				PRODUCT_NAME = RitmoWidgets;
+				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_WIDGET_PROVISIONING_PROFILE)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		8ABFE8F86E8601CB3E5B09A3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/Ritmo.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = RitmoMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac";
+				PRODUCT_MODULE_NAME = RitmoMac;
+				PRODUCT_NAME = Ritmo;
+				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_APP_PROVISIONING_PROFILE)";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		95F611FD26D43DB7E3E16435 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RitmoWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		9D0B40AD3BB9519FDD5D10FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4711509B8A054A0C4387AC22 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		A84033222BDAEA27CC0FB76F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4711509B8A054A0C4387AC22 /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		E26BE885AFBF71E909534BA3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).$(TARGET_NAME)";
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Ritmo.app/Contents/MacOS/Ritmo";
+			};
+			name = Release;
+		};
+		FF7F83DF6A98C7C07454C9A5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RitmoWidgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).$(TARGET_NAME)";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3EBFA3DD751D7397282E40BB /* Build configuration list for PBXNativeTarget "RitmoMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0944D10B5712B39BBD8107B3 /* Debug */,
+				8ABFE8F86E8601CB3E5B09A3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4BA10D79AD6FDAB35EFDE959 /* Build configuration list for PBXProject "Ritmo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A84033222BDAEA27CC0FB76F /* Debug */,
+				9D0B40AD3BB9519FDD5D10FA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9771979A3BB825FD579974B6 /* Build configuration list for PBXNativeTarget "RitmoMacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				089C91714E23834AAACB4E9E /* Debug */,
+				E26BE885AFBF71E909534BA3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A2C377A99EF8D77F6D365676 /* Build configuration list for PBXNativeTarget "RitmoWidgetsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95F611FD26D43DB7E3E16435 /* Debug */,
+				FF7F83DF6A98C7C07454C9A5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C23F358BA871724BC7746734 /* Build configuration list for PBXNativeTarget "RitmoWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				41081A51A3321997655800A6 /* Debug */,
+				54652AA86164A3702F3FA6E5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		CEA6BCDECAAEF2C7BFDC3902 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		08C1D0BA32CAB5EF407DEB40 /* RitmoClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoClient;
+		};
+		23761D0DB2F85A7F1BF23A4A /* QuotaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = QuotaCore;
+		};
+		4034BC8F3D92E1D6484F311C /* RitmoUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoUI;
+		};
+		70C05995D370CF0D50E4AB93 /* RitmoClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoClient;
+		};
+		7629684DBCF8AD19D46233CE /* QuotaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = QuotaCore;
+		};
+		7C3E4A8A5246543602796FBE /* RitmoClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoClient;
+		};
+		A71ABEDFE58BB7CC7C478CFA /* RitmoClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoClient;
+		};
+		C2B095DEE3E8CA54405FCF7C /* QuotaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = QuotaCore;
+		};
+		D45750E593839F52BEA25F31 /* RitmoUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoUI;
+		};
+		E2AC4DE4825FA64CDB1A3D08 /* RitmoUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RitmoUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = CAA628CDBE68A08E02E5C27B /* Project object */;
+}

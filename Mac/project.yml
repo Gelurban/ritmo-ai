@@ -1,0 +1,121 @@
+name: Ritmo
+options:
+  developmentLanguage: es
+  deploymentTarget:
+    macOS: '14.0'
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+fileGroups:
+  - Config/Base.xcconfig
+packages:
+  Ritmo:
+    path: ..
+targetTemplates:
+  Product:
+    platform: macOS
+    sources:
+      - Shared
+    dependencies:
+      - package: Ritmo
+        product: QuotaCore
+      - package: Ritmo
+        product: RitmoUI
+      - package: Ritmo
+        product: RitmoClient
+    settings:
+      base:
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Config/Ritmo.entitlements
+    info:
+      properties:
+        CFBundleDevelopmentRegion: es
+        CFBundleDisplayName: Ritmo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        RitmoAppGroup: $(RITMO_APP_GROUP)
+  Tests:
+    platform: macOS
+    type: bundle.unit-test
+    dependencies:
+      - package: Ritmo
+        product: RitmoClient
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_BUNDLE_ID_PREFIX).$(TARGET_NAME)
+targets:
+  RitmoMac:
+    templates: [Product]
+    type: application
+    productName: Ritmo
+    sources:
+      - RitmoMac
+    info:
+      path: RitmoMac/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes: [ritmo]
+    settings:
+      base:
+        PRODUCT_NAME: Ritmo
+        PRODUCT_MODULE_NAME: RitmoMac
+        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_BUNDLE_ID_PREFIX).mac
+        PROVISIONING_PROFILE_SPECIFIER: $(RITMO_APP_PROVISIONING_PROFILE)
+    dependencies:
+      - target: RitmoWidgets
+        embed: true
+  RitmoWidgets:
+    templates: [Product]
+    type: app-extension
+    sources:
+      - RitmoWidgets
+    info:
+      path: RitmoWidgets/Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_BUNDLE_ID_PREFIX).mac.widgets
+        PRODUCT_NAME: RitmoWidgets
+        PROVISIONING_PROFILE_SPECIFIER: $(RITMO_WIDGET_PROVISIONING_PROFILE)
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+  RitmoMacTests:
+    templates: [Tests]
+    sources:
+      - RitmoMacTests
+    dependencies:
+      - target: RitmoMac
+  RitmoWidgetsTests:
+    templates: [Tests]
+    dependencies:
+      - package: Ritmo
+        product: QuotaCore
+      - package: Ritmo
+        product: RitmoUI
+    sources:
+      - RitmoWidgetsTests
+      - path: RitmoWidgets
+        excludes: [RitmoWidgets.swift, Info.plist]
+      - Shared
+schemes:
+  RitmoMac:
+    build:
+      targets:
+        RitmoMac: all
+    test:
+      targets:
+        - RitmoMacTests
+        - RitmoWidgetsTests
+  RitmoWidgets:
+    build:
+      targets:
+        RitmoWidgets: all
+    test:
+      targets:
+        - RitmoWidgetsTests

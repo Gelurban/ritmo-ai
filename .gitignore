@@ -18,3 +18,8 @@ node_modules/
 Server/config.json
 *.sqlite3*
 Server/data/
+
+Mac/Config/Local.xcconfig
+
+dist/
+*.dmg

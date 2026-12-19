@@ -2,7 +2,7 @@
 
 Ritmo is an early-stage, open-source project for checking weekly AI subscription limits from the Mac menu bar, the macOS desktop and the iPhone Home Screen.
 
-**Available today** — a self-hosted [Ritmo Server](Server/README.md) with a private dashboard, an offline [design prototype](Docs/demo.html) with fictional accounts and a Swift package for pace and forecasts. The native apps and widgets are still in development.
+**Available today** — a self-hosted [Ritmo Server](Server/README.md) with a private dashboard, an offline [design prototype](Docs/demo.html) with fictional accounts and a [local Mac beta](Docs/macos-build-install.md) for macOS 14 or later. The Mac app includes a menu bar panel and three desktop widget sizes. A signed build with an authorized App Group is required to verify sharing with the widgets. Public distribution and the iPhone app are still pending.
 
 ## Try it locally
 

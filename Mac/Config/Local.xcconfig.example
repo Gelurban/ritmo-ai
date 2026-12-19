@@ -1,0 +1,6 @@
+// RITMO_TEAM_ID = <EQUIPO>
+// RITMO_BUNDLE_ID_PREFIX = <PREFIJO_DE_BUNDLE>
+// RITMO_APP_GROUP = <GRUPO_COMPARTIDO>
+// Opcionales para firma manual / Developer ID (si se usan perfiles de aprovisionamiento):
+// RITMO_APP_PROVISIONING_PROFILE = <PERFIL_APP>
+// RITMO_WIDGET_PROVISIONING_PROFILE = <PERFIL_WIDGET>
