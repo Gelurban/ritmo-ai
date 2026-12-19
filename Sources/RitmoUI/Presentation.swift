@@ -139,6 +139,14 @@ struct BankedResetPresentation {
 }
 
 extension QuotaRow {
+    var planLabel: String? {
+        let weight = reading.weight.map {
+            "Peso " + $0.formatted(.number.precision(.significantDigits(1...12)).locale(Locale(identifier: "es"))) + "×"
+        }
+        let parts = [reading.plan, weight].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     var resetPresentation: BankedResetPresentation? {
         bankedResets.map { BankedResetPresentation(resets: $0, now: evaluatedAt, historical: summary == nil) }
     }

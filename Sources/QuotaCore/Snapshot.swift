@@ -72,6 +72,8 @@ public enum ReadingStatus: String, Codable, Sendable {
 public struct QuotaReading: Sendable {
     public let accountID: String
     public let alias: String
+    public let plan: String?
+    public let weight: Double?
     public let group: QuotaGroup
     public let token: String
     public let quota: Quota?
@@ -84,9 +86,12 @@ public struct QuotaReading: Sendable {
 
     public init(accountID: String, alias: String, group: QuotaGroup, token: String, quota: Quota?,
                 previouslyReported: Bool = false, status: ReadingStatus = .ok,
-                checkedAt: Date? = nil, knownReset: Date? = nil, bankedResets: BankedResets? = nil) {
+                checkedAt: Date? = nil, knownReset: Date? = nil, bankedResets: BankedResets? = nil,
+                plan: String? = nil, weight: Double? = nil) {
         self.accountID = accountID
         self.alias = alias
+        self.plan = plan
+        self.weight = weight.flatMap { (0.001...1_000_000).contains($0) ? $0 : nil }
         self.group = group
         self.token = token
         self.quota = quota
@@ -183,6 +188,7 @@ public struct GroupSummary: Identifiable, Sendable {
     public let id: QuotaGroup
     public let rows: [QuotaRow]
     public let average: PaceSummary?
+    public let weighted: Bool
 
     public var neverReportedFable: Bool {
         id == .claudeFable && !rows.contains { $0.reading.hasReported }
@@ -191,16 +197,23 @@ public struct GroupSummary: Identifiable, Sendable {
     init(id: QuotaGroup, rows: [QuotaRow]) {
         self.id = id
         self.rows = rows
+        let weights = rows.compactMap { $0.reading.weight }
+        weighted = rows.count > 1 && weights.count == rows.count
         let summaries = rows.compactMap(\.summary)
         guard summaries.count == rows.count, !rows.isEmpty else {
             average = nil
             return
         }
-        let count = Double(rows.count)
+        // An unknown weight switches the entire group to equal weights.
+        let factors = weighted ? weights : Array(repeating: 1.0, count: rows.count)
+        let total = factors.reduce(0, +)
+        func mean(_ values: [Double]) -> Double {
+            zip(values, factors).reduce(0) { $0 + $1.0 * $1.1 } / total
+        }
         let ideals = summaries.compactMap(\.ideal)
         average = PaceSummary(
-            remaining: summaries.reduce(0) { $0 + $1.remaining } / count,
-            ideal: ideals.count == rows.count ? ideals.reduce(0, +) / count : nil
+            remaining: mean(summaries.map(\.remaining)),
+            ideal: ideals.count == rows.count ? mean(ideals) : nil
         )
     }
 }
@@ -253,7 +266,8 @@ public struct QuotaSnapshot: Sendable {
         let fableIDs = Set(readings.filter { $0.group == .claudeFable }.map(\.accountID))
         for weekly in readings where weekly.group == .claudeWeekly && !fableIDs.contains(weekly.accountID) {
             expected.append(QuotaReading(accountID: weekly.accountID, alias: weekly.alias,
-                                         group: .claudeFable, token: "", quota: nil))
+                                         group: .claudeFable, token: "", quota: nil,
+                                         plan: weekly.plan, weight: weekly.weight))
         }
         let order = Dictionary(readings.enumerated().map { ($0.element.accountID, $0.offset) },
                                uniquingKeysWith: min)

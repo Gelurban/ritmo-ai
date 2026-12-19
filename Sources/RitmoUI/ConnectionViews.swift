@@ -124,6 +124,7 @@ struct ConnectionViews: View {
         Text("Guía de barras").font(.headline)
         Text("El color sólido indica la cuota disponible y las rayas muestran el gasto. La marca blanca representa la parte del ciclo que queda.")
         Text("Hasta cinco puntos de diferencia, el consumo va a ritmo. Cada cuenta se renueva por separado.")
+        Text("En «Abrir web» puedes ajustar el peso de cada cuenta. Si todas tienen peso, se ponderan el disponible y la marca blanca. Si falta alguno, se usa la media simple.")
         Text("!  Cuota agotada\n?  Sin lectura vigente\n↘  Gasto alto")
     }
 }

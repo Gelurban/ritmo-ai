@@ -1,6 +1,6 @@
 # Ritmo Server
 
-Ritmo polls locally installed provider clients, stores weekly quota readings in SQLite and exposes a private dashboard and a read-only JSON API. It runs independently of the Mac. The dashboard labels are in Spanish. The only required network clients are the provider tools and Tailscale.
+Ritmo polls locally installed provider clients, stores weekly quota readings in SQLite and exposes a private dashboard and a JSON API. Only the configured Tailscale owner can adjust display weights. It runs independently of the Mac. The dashboard labels are in Spanish. The only required network clients are the provider tools and Tailscale.
 
 ## Deploy on a trusted Linux Docker host
 
@@ -49,16 +49,39 @@ tailscale serve status
 
 Choose an unused HTTPS port. Open the private HTTPS address shown by Tailscale on a device with the configured identity. The port on the Docker host must stay bound to loopback. [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) adds the authenticated login header and removes client-supplied identity headers. Never attach an untrusted container to the Compose network. Direct access to the Docker host or its private container network is a trusted boundary.
 
-The dashboard reads the cached snapshot every minute. The refresh button rereads this snapshot. Only the server timer contacts providers. Polling is sequential and defaults to every five minutes. Configuration changes require a service restart. Additions do not require a change to the client.
+The dashboard reads the cached snapshot every minute. The refresh button rereads this snapshot. Only the server timer contacts providers. Polling is sequential and defaults to every five minutes. Changes to the configuration file require a service restart. Dashboard weight edits take effect immediately. Additions do not require a change to the client.
 
 | GET route | Result |
 | --- | --- |
 | `/` | Live dashboard |
 | `/healthz` | Liveness only, without account data. Check account status separately. |
-| `/v1/quotas` | Aliases, status, last good timestamps and independent quota windows |
+| `/v1/quotas` | Aliases, detected plans, effective weights, status, last good timestamps and independent quota windows |
 | `/v1/history?account=codex-1&days=7` | Successful samples for a configured account, up to 90 days |
 
 Each window includes the percentage used and remaining, duration in minutes and the provider reset time if known. A failed poll retains the last valid sample as stale. An expired window is hidden until its replacement arrives. Forecasts use a linear estimate after 12 hours of the current cycle and stop when readings are stale.
+
+## Plans and account weights
+
+Open **Ajustar pesos** in the dashboard. Use 1 for a reference account and 2 for an account with twice the weekly capacity. Enter a weight for each account in the group and select **Guardar pesos**. Clear an input and save to restore its default. Edits persist in SQLite by account ID, including across plan changes. The Mac app and widgets pick them up on the next refresh.
+
+Ritmo reads the plan from Claude’s `subscription_type` and Codex’s `rateLimits.planType` on successful quota polls. Claude can report Max without identifying the variant. The current Antigravity CLI has no structured plan field. Unknown plans still support manual weights. Ritmo does not infer a weekly limit from subscription prices or reset credits.
+
+The available percentage and ideal marker use the same relative weights within each group. Claude and Fable are computed separately using the account’s weight. If any account lacks a weight, both calculations use equal weights for the whole group. If a reading is stale or missing, the current mean remains unavailable.
+
+You can optionally add a `weight` number to an account in the private configuration or set `planWeights` at the top level. The following ratios are illustrative. Use values appropriate for your own subscriptions.
+
+```json
+{
+  "planWeights": {
+    "codex": { "plus": 1, "pro": 3 },
+    "claude": { "pro": 1, "max": 4 }
+  }
+}
+```
+
+Priority runs from dashboard override to account setting to detected plan default. Use the provider codes in [plans.js](plans.js), including `prolite` and `promax` for Codex. All weights must be numbers from 0.001 through 1,000,000. Existing configurations need no changes.
+
+The only write route, `PUT /v1/weights`, accepts an array such as `[{"id":"codex-1","weight":1.5},{"id":"codex-2","weight":null}]` for configured accounts. It requires the authenticated owner, JSON and the `X-Ritmo-Action: weights` header. Keep the dashboard and API on the same origin and do not enable CORS. All changes are validated before saving together. The response is a fresh v1 snapshot. The optional account fields are `plan` (display name), `weight`, `weightSource` (`manual`, `config` or `plan`) and `defaultWeight` (effective weight after clearing an override).
 
 ## Maintenance
 

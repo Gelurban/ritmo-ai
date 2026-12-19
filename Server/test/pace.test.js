@@ -57,7 +57,7 @@ for (const group of fixture.groups) {
       const resetsAt = row.reset ?? (row.ideal == null ? null
         : new Date(now + row.ideal * 6048000).toISOString());
       const account = {
-        id: row.id, status: row.status ?? 'ok', checkedAt: new Date(now - (row.age ?? 0) * 1000).toISOString(),
+        id: row.id, weight: row.weight, status: row.status ?? 'ok', checkedAt: new Date(now - (row.age ?? 0) * 1000).toISOString(),
         windows: row.left == null ? [] : [{ key, durationMinutes: 10080, resetsAt,
           remainingPercent: row.left, usedPercent: 100 - row.left }],
       };

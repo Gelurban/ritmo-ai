@@ -23,11 +23,22 @@ export function pace(left, target) {
   return { tone, delta, label };
 }
 
+export function validWeight(value) {
+  return Number.isFinite(value) && value >= 0.001 && value <= 1_000_000;
+}
+
+export function weighted(readings) {
+  return readings.length > 1 && readings.every(({ account }) => validWeight(account?.weight));
+}
+
 export function summarize(readings) {
   if (!readings.length || readings.some(r => r.stale || !Number.isFinite(r.left))) return null;
 
   // Use the same accounts and weights for both means. Round only when displaying.
-  const mean = key => readings.reduce((sum, r) => sum + r[key], 0) / readings.length;
+  const useWeights = weighted(readings);
+  const weight = r => useWeights ? r.account.weight : 1;
+  const total = readings.reduce((sum, r) => sum + weight(r), 0);
+  const mean = key => readings.reduce((sum, r) => sum + weight(r) * r[key], 0) / total;
   const left = mean('left');
   const target = readings.every(r => Number.isFinite(r.target)) ? mean('target') : null;
   if (left === 0) return { left, target, tone: 'empty', message: 'Agotada' };

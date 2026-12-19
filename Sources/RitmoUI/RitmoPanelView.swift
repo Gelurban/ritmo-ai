@@ -180,6 +180,10 @@ public struct RitmoPanelView: View {
                             .frame(width: 105, alignment: .trailing)
                     }
                     .frame(height: 30)
+                    if let label = row.planLabel {
+                        Text(label).foregroundStyle(row.reading.group.provider.tint)
+                            .padding(.leading, 32).padding(.bottom, 3)
+                    }
                     if let credits = row.resetPresentation {
                         BankedResetBadge(label: credits.panelLabel, urgent: credits.urgent)
                             .padding(.leading, 32).padding(.bottom, 3)
@@ -192,7 +196,7 @@ public struct RitmoPanelView: View {
             .buttonStyle(.plain)
             .panelKeys { state.toggle(row.id) }
             .focused($focus, equals: .row(row.id))
-            .accessibilityLabel(row.spoken(useIndices: useIndices))
+            .accessibilityLabel(row.spoken(useIndices: useIndices) + (row.planLabel.map { " " + $0 } ?? ""))
             .accessibilityHint(expanded ? "Replegar detalle" : "Ampliar detalle")
             if expanded { detail(row) }
         }

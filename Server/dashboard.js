@@ -1,4 +1,4 @@
-import { duration, reading, percent, summarize, renewalHistory } from './pace.js';
+import { duration, reading, percent, summarize, weighted, renewalHistory } from './pace.js';
 
 const $ = selector => document.querySelector(selector);
 const clock = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
@@ -34,6 +34,10 @@ function track(r, now) {
   const message = r.stale && Number.isFinite(r.sampled)
     ? r.message + ' · ' + clock.format(r.sampled) : r.message;
   block.append(bar, el('p', r.tone || '', message));
+  const { plan, weight, weightSource } = r.account;
+  const source = { plan: 'por plan', manual: 'manual', config: 'configurado' }[weightSource];
+  const info = [plan, weight != null ? 'Peso ' + weight + '× · ' + source : null].filter(Boolean);
+  if (info.length) block.append(el('p', 'plan', info.join(' · ')));
   if (r.badge) {
     const badge = el('p', r.badge.urgent ? 'banked urgent' : 'banked', '↻ ' + r.badge.label);
     if (r.badge.next != null) badge.title = 'Caduca el ' + resetClock.format(r.badge.next);
@@ -46,11 +50,16 @@ function addSummary(title, readings, key) {
   const average = summarize(readings);
   const summary = el('div', 'summary');
   const noFable = key === 'fable' && readings.every(r => !historyByAccount.get(r.account.id)?.fable);
-  const label = noFable ? 'sin lectura' : !average ? 'Datos parciales' : readings.length > 1 ? 'de media'
+  const meanLabel = weighted(readings) ? 'media ponderada' : 'media simple';
+  const label = noFable ? 'sin lectura' : !average ? 'Datos parciales' : readings.length > 1 ? meanLabel
     : key === 'gemini-weekly' ? 'Gemini' : 'disponible';
   const captions = el('span', 'captions', label);
   summary.append(el('b', '', average ? percent(average.left) : '—'), captions);
   title.append(summary);
+
+  if (average && readings.length > 1 && !weighted(readings) && readings.some(r => r.account.weight != null)) {
+    title.append(el('p', 'weight-note', 'Faltan pesos por asignar'));
+  }
 
   // A single subscription already shows its own pace in the account bar.
   if (!average || readings.length < 2) return;
@@ -94,7 +103,9 @@ function fitMarks() {
 }
 function render() {
   const now = Date.now();
+  $('#notice').classList.remove('saved');
   $('#notice').textContent = offline ? 'No se ha podido actualizar. Comprueba la conexión con Tailscale.' : '';
+  $('#edit').disabled = offline || !snapshot?.accounts.length;
   if (!snapshot) return;
   const times = snapshot.accounts.filter(a=>a.checkedAt).map(a=>Date.parse(a.checkedAt));
   $('#time').textContent = times.length ? 'Última lectura · ' + clock.format(Math.max(...times)) : 'Esperando datos';
@@ -111,18 +122,69 @@ function render() {
   $('#rows').replaceChildren(...sections);
   fitMarks();
 }
+async function acceptSnapshot(response) {
+  if (!response.ok) throw new Error();
+  snapshot = await response.json();
+  historyByAccount = renewalHistory(snapshot.accounts, historyByAccount, Date.now());
+  offline = false;
+}
+
 async function load() {
-  if (loading) return;
+  if (loading || $('#weights').open) return;
   loading = true;
+  $('#edit').disabled = true;
   try {
     const response = await fetch('/v1/quotas', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error();
-    snapshot = await response.json();
-    historyByAccount = renewalHistory(snapshot.accounts, historyByAccount, Date.now());
-    offline = false;
+    await acceptSnapshot(response);
   } catch { offline = true; }
   finally { loading = false; render(); }
 }
+const dialog = $('#weights');
+const form = $('#weight-form');
+const names = { claude: 'Claude', codex: 'Codex', antigravity: 'Gemini' };
+$('#edit').onclick = () => {
+  $('#weight-error').textContent = '';
+  $('#fields').replaceChildren(...snapshot.accounts.map(account => {
+    const label = el('label', '');
+    const title = el('span', '', names[account.provider] + ' · ' + account.alias);
+    const plan = account.plan ?? 'Plan sin identificar';
+    const preset = account.defaultWeight != null ? ' · Por defecto ' + account.defaultWeight + '×' : '';
+    title.append(el('small', '', plan + preset));
+    const input = el('input', '');
+    Object.assign(input, { type: 'number', min: '0.001', max: '1000000', step: 'any',
+      inputMode: 'decimal', placeholder: String(account.defaultWeight ?? 'Sin peso'),
+      defaultValue: account.weightSource === 'manual' ? String(account.weight) : '' });
+    input.dataset.account = account.id;
+    label.append(title, input);
+    return label;
+  }));
+  dialog.showModal();
+};
+$('#cancel').onclick = () => dialog.close();
+dialog.oncancel = event => { if ($('#save').disabled) event.preventDefault(); };
+form.onsubmit = async event => {
+  event.preventDefault();
+  const inputs = [...form.querySelectorAll('input')];
+  const changes = inputs.filter(input => input.value !== input.defaultValue)
+    .map(input => ({ id: input.dataset.account, weight: input.value === '' ? null : input.valueAsNumber }));
+  if (!changes.length) return dialog.close();
+  const controls = [...form.elements];
+  for (const control of controls) control.disabled = true;
+  try {
+    const response = await fetch('/v1/weights', { method: 'PUT', signal: AbortSignal.timeout(10000),
+      headers: { 'Content-Type': 'application/json', 'X-Ritmo-Action': 'weights' },
+      body: JSON.stringify(changes) });
+    await acceptSnapshot(response);
+    dialog.close();
+    render();
+    $('#notice').classList.add('saved');
+    $('#notice').textContent = 'Pesos guardados.';
+  } catch {
+    $('#weight-error').textContent = 'No se han podido guardar los pesos. Revisa la conexión e inténtalo de nuevo.';
+  } finally {
+    for (const control of controls) control.disabled = false;
+  }
+};
 $('#refresh').onclick = load;
 window.addEventListener('resize', fitMarks);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });

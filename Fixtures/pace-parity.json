@@ -28,6 +28,34 @@
       "rows": [{"id":"agy-v","left":61,"ideal":50,"state":"Con margen","prediction":"22%"}]
     },
     {
+      "name": "weighted cycles", "mean": 25, "ideal": 65, "pace": "Gasto alto",
+      "rows": [
+        {"left":100,"ideal":15,"weight":0.5,"state":"Con margen"},
+        {"left":10,"ideal":75,"weight":2.5,"state":"Gasto alto"}
+      ]
+    },
+    {
+      "name": "incomplete weights", "mean": 55, "ideal": 45, "pace": "Con margen",
+      "rows": [
+        {"left":100,"ideal":15,"state":"Con margen"},
+        {"left":10,"ideal":75,"weight":5,"state":"Gasto alto"}
+      ]
+    },
+    {
+      "name": "weighted without reset", "mean": 75,
+      "rows": [
+        {"left":0,"ideal":25,"weight":1,"state":"Agotada"},
+        {"left":100,"weight":3,"state":"Sin fecha de reinicio"}
+      ]
+    },
+    {
+      "name": "weighted stale", "partial": true,
+      "rows": [
+        {"left":100,"ideal":15,"weight":1,"status":"stale","state":"Lectura caducada"},
+        {"left":10,"ideal":75,"weight":5,"state":"Gasto alto"}
+      ]
+    },
+    {
       "name": "decimals", "mean": 57.4, "ideal": 43.95, "pace": "Con margen",
       "rows": [
         {"left":22.3,"ideal":39.7,"state":"Gasto alto"},

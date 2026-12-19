@@ -135,3 +135,22 @@ private func snapshot(count: Int) -> QuotaSnapshot {
         #expect(!row.spoken.contains("Alias") && !row.spoken.contains("Agotada") && !row.spoken.contains("renueva"))
     }
 }
+
+@Test func widgetFreezesOnlyMatchingWeightsAndKeepsPlansOutOfPrivateSpeech() throws {
+    let now = DemoFixture.reference
+    func snapshot(_ weight: Double, age: Double) -> QuotaSnapshot {
+        let rows = [1.0, weight].enumerated().map { index, factor in
+            QuotaReading(accountID: String(index), alias: "Alias", group: .codexWeekly, token: "",
+                         quota: Quota(remaining: index == 0 ? 1 : 0.1, resetsAt: now.addingTimeInterval(1800),
+                                      duration: 3600, checkedAt: now), plan: "Pro Lite", weight: factor)
+        }
+        return QuotaSnapshot(readings: rows, at: now.addingTimeInterval(age), interval: 300)
+    }
+    let live = snapshot(5, age: 0)
+    #expect(live.groups[0].rows[1].planLabel == "Pro Lite · Peso 5×")
+    let widget = WidgetPresentation(snapshot: snapshot(5, age: 700), family: .systemLarge, original: live)
+    #expect(widget.groups[0].average?.percentage == "25%")
+    #expect(widget.groups[0].rows.allSatisfy { !$0.spoken.contains("Pro Lite") })
+    let changed = WidgetPresentation(snapshot: snapshot(1, age: 700), family: .systemLarge, original: live)
+    #expect(changed.groups[0].average == nil)
+}

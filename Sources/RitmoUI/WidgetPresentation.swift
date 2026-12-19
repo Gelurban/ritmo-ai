@@ -110,7 +110,7 @@ public struct WidgetPresentation: Sendable {
             let base = original?.groups.first { $0.id == group.id }
             let unchanged = base.map { old in
                 old.rows.count == group.rows.count && zip(old.rows, group.rows).allSatisfy {
-                    $0.id == $1.id && $0.reading.quota == $1.reading.quota
+                    $0.id == $1.id && $0.reading.quota == $1.reading.quota && $0.reading.weight == $1.reading.weight
                 }
             } ?? false
             let historical = group.rows.contains { $0.historicalRemaining != nil }

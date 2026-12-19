@@ -20,7 +20,7 @@ private struct Fixture: Decodable {
     struct Row: Decodable {
         let id: String?
         let count: Int?
-        let left, ideal, age: Double?
+        let left, ideal, age, weight: Double?
         let reset: Date?
         let status: ReadingStatus?
         let state: String
@@ -47,7 +47,7 @@ private struct Fixture: Decodable {
                       checkedAt: now.addingTimeInterval(-(row.age ?? 0)))
             }
             return QuotaReading(accountID: row.id ?? String(index), alias: "A", group: kind ?? .codexWeekly,
-                                token: "", quota: quota, status: row.status ?? .ok)
+                                token: "", quota: quota, status: row.status ?? .ok, weight: row.weight)
         }
         if kind != nil { demo += readings }
         let snapshot = QuotaSnapshot(readings: readings, at: now, interval: group.intervalSeconds ?? fixture.intervalSeconds)

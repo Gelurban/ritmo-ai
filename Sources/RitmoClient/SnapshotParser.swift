@@ -14,6 +14,8 @@ public struct QuotasPayload: Codable, Sendable {
         public let id: String
         public let provider: Provider
         public let alias: String
+        public let plan: String?
+        public let weight: Double?
         public let status: ReadingStatus
         public let checkedAt: Date?
         public internal(set) var windows: [Window]
@@ -58,6 +60,8 @@ extension QuotasPayload.Account {
         id = try fields.decode(String.self, forKey: .id)
         provider = try fields.decode(Provider.self, forKey: .provider)
         alias = try fields.decode(String.self, forKey: .alias)
+        plan = try? fields.decode(String.self, forKey: .plan)
+        weight = try? fields.decode(Double.self, forKey: .weight)
         status = try fields.decodeIfPresent(ReadingStatus.self, forKey: .status) ?? .unknown
         checkedAt = try fields.decodeIfPresent(Date.self, forKey: .checkedAt)
         windows = try fields.decodeIfPresent([QuotasPayload.Window].self, forKey: .windows) ?? []
@@ -87,7 +91,7 @@ public enum SnapshotParser {
     private struct Response: Decodable {
         let payload: QuotasPayload
         enum Field: CodingKey {
-            case version, generatedAt, intervalSeconds, accounts, id, provider, alias, status, checkedAt, windows, key
+            case version, generatedAt, intervalSeconds, accounts, id, provider, alias, plan, weight, status, checkedAt, windows, key
         }
 
         init(from decoder: Decoder) throws {
@@ -107,8 +111,14 @@ public enum SnapshotParser {
                     continue
                 }
                 let status = try item.decode(String.self, forKey: .status)
+                let plan = try? item.decode(String.self, forKey: .plan)
+                let weight = try? item.decode(Double.self, forKey: .weight)
                 var account = QuotasPayload.Account(
                     id: id, provider: provider, alias: try item.decode(String.self, forKey: .alias),
+                    plan: plan.flatMap { (1...40).contains($0.count) && $0.allSatisfy {
+                        $0.isASCII && ($0.isLetter || $0.isNumber || $0 == " ")
+                    } ? $0 : nil },
+                    weight: weight,
                     status: ReadingStatus(rawValue: status) ?? .unknown,
                     checkedAt: try? item.decodeIfPresent(Date.self, forKey: .checkedAt),
                     windows: [], invalidKeys: []

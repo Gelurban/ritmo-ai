@@ -24,7 +24,7 @@ Select a view, then choose a bar to see how the estimate works. The color shows 
 | Codex | Overall for each account |
 | Antigravity | Gemini models only |
 
-Each subscription has its own reset time. An average across accounts is a display convenience, not a shared pool of credits. A 50% average can hide an exhausted account.
+Each subscription has its own reset time. An average across accounts is a display convenience, not a shared pool of credits. A 50% average can hide an exhausted account. Ritmo detects supported Claude and Codex plans. Use [Ajustar pesos](Server/README.md#plans-and-account-weights) on the dashboard to weight both the remaining quota and the ideal marker by each account’s capacity.
 
 ## Self-hosting
 

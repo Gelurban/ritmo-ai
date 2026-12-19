@@ -20,7 +20,20 @@
     </div>
     <div id="notice" role="status"></div>
     <section id="rows" aria-label="Cuotas por proveedor"></section>
-    <footer><span id="interval"></span><span>↻ Tiempo hasta el reinicio</span></footer>
+    <footer><button id="edit" disabled>Ajustar pesos</button><span id="interval"></span><span>↻ Tiempo hasta el reinicio</span></footer>
   </main>
+  <dialog id="weights" aria-labelledby="weights-title">
+    <form id="weight-form">
+      <h2 id="weights-title">Pesos por cuenta</h2>
+      <p>Usa 1 como referencia y 2 para una cuenta con el doble de cuota. El peso se aplica al disponible y al ideal de cada límite.</p>
+      <p>Deja un campo vacío para usar el valor predeterminado. Si falta algún peso, el grupo usará la media simple.</p>
+      <div id="fields"></div>
+      <p id="weight-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancelar</button>
+        <button type="submit" id="save">Guardar pesos</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

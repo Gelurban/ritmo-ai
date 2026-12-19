@@ -2,6 +2,7 @@
   "port": 18437,
   "intervalSeconds": 300,
   "tailscaleUser": "you@example.invalid",
+  "planWeights": {},
   "accounts": [
     {
       "id": "claude-1",

@@ -152,3 +152,28 @@ func data(_ accounts: [String] = [account()], interval: Int = 300, generated: St
     let cache = QuotaCache(origin: origin, generation: 1, receivedAt: now, snapshot: payload, previous: nil)
     #expect(cache.evaluate(at: now).groups[0].rows.map(\.availability) == [.noReading, .available])
 }
+
+@Test func planAndWeightSurviveCacheRoundTripAcrossClaudeLimits() throws {
+    func sample(_ id: String, _ details: String, _ amount: Int) -> String {
+        let w = weekly.replacingOccurrences(of: "46", with: String(amount))
+            .replacingOccurrences(of: "54", with: String(100 - amount))
+        let f = fable.replacingOccurrences(of: "46", with: String(100 - amount))
+            .replacingOccurrences(of: "54", with: String(amount))
+        return account(id, windows: [w, f]).dropLast() + "," + details + "}"
+    }
+    let box = try Sandbox()
+    defer { try? box.clean() }
+    let a = sample("a", #""plan":"Pro","weight":1"#, 100)
+    try box.activate(data([a, sample("b", #""plan":"Max","weight":5"#, 10)]))
+    let groups = try box.cache().evaluate(at: now).groups
+    #expect(groups.map(\.weighted) == [true, true])
+    #expect(groups.map { $0.average?.percentage } == ["25%", "75%"])
+    #expect(groups[1].rows.map { $0.reading.plan } == ["Pro", "Max"])
+    for value in ["null", "0", "-1", "false", "1e300", #""5""#] {
+        let payload = try SnapshotParser.parse(data([a, sample("b", #""plan":{},"weight":"# + value, 10)]))
+        let cache = QuotaCache(origin: origin, generation: 1, receivedAt: now, snapshot: payload, previous: nil)
+        let group = cache.evaluate(at: now).groups[0]
+        #expect(!group.weighted && group.average?.percentage == "55%")
+        #expect(group.rows[1].reading.plan == nil && group.rows[1].reading.weight == nil)
+    }
+}

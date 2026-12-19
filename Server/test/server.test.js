@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { checkConfig, refresh, store } from '../state.js';
 import { makeServer } from '../http.js';
-import { claudeWindows, codexWindows, geminiWindows } from '../providers.js';
+import { providerSample, claudeWindows, codexWindows, geminiWindows } from '../providers.js';
 
 const now = Date.now(), reset = new Date(now+7200000).toISOString();
 const account = { id:'alpha', provider:'claude', alias:'A', profile:'/private/a', binary:'/bin/claude' };
@@ -48,7 +48,7 @@ test('Reject duplicate accounts, missing identity and short refresh intervals', 
 test('Keep the last good sample on failure but never project expired quota', async t => {
   const db = store(':memory:');
   t.after(()=>db.close());
-  await refresh(config,db,async()=>claudeWindows(usage),()=>now);
+  await refresh(config,db,async()=>providerSample('claude', usage),()=>now);
   assert.equal(db.snapshot(config,now).accounts[0].status,'ok');
   db.record('alpha',[],now+60);
   assert.equal(db.snapshot(config,now+60).accounts[0].status,'stale');
@@ -148,4 +148,100 @@ test('Only the credit count and expirations reach storage and the v1 response', 
     assert.deepEqual(sample.windows[0].resetCredits, { availableCount: 1, expirations: [reset] });
     assert.doesNotMatch(JSON.stringify(sample.windows), /"id"|opaque-id|title|description|grantedAt/);
   }
+});
+
+test('Provider plans are allowlisted and follow each successful sample', async t => {
+  const db = store(':memory:');
+  t.after(() => db.close());
+  const settings = checkConfig({ ...config, planWeights: { claude: { max: 4, pro: 1 } } });
+  const read = type => providerSample('claude', { ...usage, subscription_type: type });
+  const snapshot = () => db.snapshot(settings, now + 5).accounts[0];
+  await refresh(settings, db, async () => read(' MAX '), () => now);
+  assert.equal(snapshot().plan, 'Max');
+  assert.equal(snapshot().weight, 4);
+  assert.equal(snapshot().weightSource, 'plan');
+  db.record('alpha', [], now + 1);
+  assert.equal(snapshot().plan, 'Max');
+  assert.equal(snapshot().status, 'stale');
+  await refresh(settings, db, async () => read('pro'), () => now + 2);
+  assert.equal(snapshot().weight, 1);
+  assert.equal(snapshot().plan, 'Pro');
+  await refresh(settings, db, async () => read('private@test.invalid'), () => now + 3);
+  assert.equal(snapshot().plan, undefined);
+  assert.equal(snapshot().weight, undefined);
+  assert.equal(snapshot().windows.length, 2);
+  assert.equal(providerSample('antigravity', { plan: 'Pro' }).plan, null);
+  for (const planType of ['plus', 'pro', 'prolite', 'promax', 'unknown', '__proto__', null, { id: 'secret' }]) {
+    const rateLimits = { planType, primary: { windowDurationMins: 10080, usedPercent: 33 } };
+    const sample = providerSample('codex', { rateLimits, email: 'private@test.invalid' });
+    assert.equal(sample.plan, ['plus','pro','prolite','promax'].includes(planType) ? planType : null);
+    assert.equal(sample.windows[0].remainingPercent, 67);
+    assert.doesNotMatch(JSON.stringify(sample), /private|secret/);
+  }
+});
+
+test('Reject unsafe or unknown weight defaults in server settings', () => {
+  for (const weight of [0, -1, null, '1', false, 1e100, NaN, Infinity]) {
+    assert.throws(() => checkConfig({ ...config, accounts: [{ ...account, weight }] }));
+    assert.throws(() => checkConfig({ ...config, planWeights: { codex: { plus: weight } } }));
+  }
+  for (const planWeights of [[], null, { codex: { fake: 1 } }, { fake: { max: 1 } }]) {
+    assert.throws(() => checkConfig({ ...config, planWeights }));
+  }
+});
+
+test('Only authorized weight edits apply, atomically, and clearing restores defaults', async t => {
+  const db = store(':memory:');
+  const settings = checkConfig({ ...config, planWeights: { claude: { pro: 2 } }, accounts: [
+    { ...account, weight: 1 }, { ...account, id: 'beta', profile: '/private/b' },
+  ] });
+  await refresh(settings, db, async () => providerSample('claude', { ...usage, subscription_type: 'pro' }));
+  const server = makeServer(settings, db);
+  t.after(() => { server.close(); db.close(); });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const put = (changes, headers = {}) => fetch('http://127.0.0.1:' + server.address().port + '/v1/weights', {
+    method: 'PUT', headers: { 'tailscale-user-login': config.tailscaleUser, 'x-ritmo-action': 'weights',
+      'content-type': 'application/json', ...headers }, body: JSON.stringify(changes),
+  });
+  const edit = { id: 'alpha', weight: 0.5 };
+  for (const headers of [{ 'tailscale-user-login': 'guest' }, { 'x-ritmo-action': '' },
+    { 'sec-fetch-site': 'cross-site' }, { 'content-type': 'text/plain' }]) {
+    assert.equal((await put([edit], headers)).status, 403);
+  }
+  for (const invalid of [edit, null, { id: 'missing', weight: 5 }, { id: 'beta' },
+    ...[0, -5, '5', 1e20].map(weight => ({ id: 'beta', weight }))]) {
+    assert.equal((await put([edit, invalid])).status, 400);
+  }
+  assert.equal((await put(['a'.repeat(70000)])).status, 413);
+  assert.deepEqual(db.snapshot(settings, now).accounts.map(a => a.weight), [1, 2]);
+  const result = await (await put([edit, { id: 'beta', weight: 2.5 }])).json();
+  assert.deepEqual(result.accounts.map(a => [a.weight, a.weightSource]), [[0.5, 'manual'], [2.5, 'manual']]);
+  assert.doesNotMatch(JSON.stringify(result), /private|profile|binary/);
+  const cleared = await (await put(result.accounts.map(({id}) => ({ id, weight: null })))).json();
+  assert.deepEqual(cleared.accounts.map(a => [a.weight, a.weightSource]), [[1, 'config'], [2, 'plan']]);
+});
+
+test('Upgrade a legacy SQLite store and persist overrides independently of samples', async t => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'ritmo-legacy-'));
+  const file = join(dir, 'test.sqlite');
+  t.after(() => rmSync(dir, {recursive:true, force:true}));
+  const legacy = new DatabaseSync(file);
+  legacy.exec('CREATE TABLE samples (account TEXT, stamp INTEGER, windows TEXT, PRIMARY KEY(account, stamp)) WITHOUT ROWID');
+  legacy.prepare('INSERT INTO samples VALUES (?, ?, ?)').run('alpha', now, JSON.stringify(claudeWindows(usage)));
+  legacy.close();
+  const writer = store(file);
+  assert.equal(writer.snapshot(config, now).accounts[0].windows.length, 2);
+  writer.updateWeights([{ id: 'alpha', weight: 3 }]);
+  writer.close();
+  const reader = store(file);
+  t.after(() => reader.close());
+  assert.equal(reader.history('alpha', 7, now).length, 1);
+  assert.equal(reader.snapshot(config, now).accounts[0].weight, 3);
+  reader.prune(now + 91 * 86400000);
+  assert.equal(reader.snapshot(config, now).accounts[0].weight, 3);
 });

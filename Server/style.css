@@ -30,6 +30,7 @@ h2 { font-size: 16px; font-weight: 550; letter-spacing: -.3px }
 .legend span:nth-child(2)::before { background: repeating-linear-gradient(135deg, transparent 0 2px, #9595a6 2px 3px); border: 1px solid #9595a655 }
 .legend span:last-child::before { width: 2px; height: 11px; vertical-align: middle; background: white }
 #notice:not(:empty) { color: #ffba97; padding: 0 0 14px; font-size: 13px }
+#notice.saved { color: #8bddc1 }
 article { background: #101115; border: 1px solid var(--line); border-radius: 18px; margin-bottom: 14px; padding: 0 23px }
 .claude { --rgb: 233 139 93; --ink: #321708; --badge: #f0c894 }
 .codex { --rgb: 124 169 255; --ink: #102446; --badge: #b6d0ff }
@@ -51,6 +52,7 @@ h3 span { color: rgb(var(--rgb)); font-size: 19px }
 .pace-track::before { inset: 0 auto 0 0; width: var(--fill); background: rgb(var(--rgb)/.87) }
 .pace-track::after { inset-block: -3px; left: clamp(1px,var(--at),calc(100% - 1px)); width: 2px; margin-left: -1px; background: white; box-shadow: 0 0 0 1px #101115 }
 .pace-note { font-size: 12px; font-weight: 520; margin-top: 8px; color: #d2d3dc }
+.weight-note { grid-column: 1 / -1; font-size: 12px; color: #ffce90 }
 .accounts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 16px }
 .track { background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(var(--rgb)/.21) 5px 6.4px, transparent 6.4px 8px),#0b0c0f; position: relative; isolation: isolate; height: 41px; gap: 7px; padding: 0 9px; border-radius: 8px }
 .fill { position: absolute; border-radius: inherit; inset: 0 auto 0 0; width: var(--fill); background: color-mix(in srgb,rgb(var(--rgb)) 37%,#090a0d); z-index: -1 }
@@ -77,7 +79,7 @@ footer { margin-top: 22px; flex-wrap: wrap }
   article { padding: 0 15px; border-radius: 15px; margin-bottom: 11px }
   .row { display: block; padding: 15px 0 }
   .title { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; margin-bottom: 12px }
-  .captions { display: flex; gap: 6px }
+  .captions { display: flex; gap: 6px; flex-wrap: wrap }
   .ideal::before { content: "· "; color: var(--secondary) }
   .pace-track { margin-top: 0; width: 100%; max-width: none }
   .pace-note { grid-column: 2; justify-self: end; margin-top: 0 }
@@ -95,3 +97,17 @@ footer { margin-top: 22px; flex-wrap: wrap }
   .ideal::before { content: none }
   .summary { justify-content: flex-end }
 }
+
+#edit { padding-left: 0; color: #b6d0ff }
+button:disabled { opacity: .55; cursor: default }
+dialog { width: min(440px, 94vw); padding: 22px; background: #101115; color: inherit; border: 1px solid var(--line); border-radius: 16px }
+dialog::backdrop { background: #000a }
+dialog h2 { margin: 0 0 12px; font-size: 19px }
+#fields { margin-top: 16px }
+#fields label { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+#fields small { display: block; color: var(--secondary); margin-top: 4px }
+#fields input { width: 110px; min-width: 90px; padding: 8px; border-radius: 6px; background: #090a0d; border: 1px solid #444651; color: inherit; font: inherit }
+.actions { display: flex; justify-content: flex-end; gap: 18px; margin-top: 14px }
+#save { color: #102446; background: #b6d0ff; font-weight: 600; padding: 9px 13px; border-radius: 8px }
+#weight-error { color: #ffab90 }
+.account .plan { color: var(--badge); font-size: 12px; margin-top: 4px }

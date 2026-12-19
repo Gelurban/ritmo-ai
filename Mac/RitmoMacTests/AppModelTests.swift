@@ -541,3 +541,21 @@ private actor Transport: RitmoTransport {
     await h.refresh(.failure(.accessDenied))
     #expect(h.services.reloads == 5 && h.rows.isEmpty)
 }
+
+@Test @MainActor func changedWeightsRefreshTheWidgetWithoutNewQuotaReadings() async throws {
+    let h = try Harness()
+    defer { h.clean() }
+    func weightedPayload(_ weight: Int) -> Data {
+        let json = String(decoding: payload(count: 2), as: UTF8.self)
+            .replacingOccurrences(of: #""id":"test-0""#, with: #""id":"test-0","weight":1"#)
+            .replacingOccurrences(of: #""id":"test-1""#, with: #""id":"test-1","weight":\#(weight)"#)
+        return Data(json.utf8)
+    }
+    await h.configure(weightedPayload(1))
+    let initial = h.services.reloads
+    await h.refresh(.success(weightedPayload(5)))
+    #expect(h.rows.map { $0.reading.weight } == [1, 5])
+    #expect(h.services.reloads == initial + 1)
+    await h.refresh(.success(weightedPayload(5)))
+    #expect(h.services.reloads == initial + 1)
+}

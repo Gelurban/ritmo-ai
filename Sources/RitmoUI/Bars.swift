@@ -86,7 +86,7 @@ public struct GroupPaceBarView: View {
                 VStack(spacing: 5) {
                     HStack(spacing: 7) {
                         Text(mean.percentage).font(.system(size: 14, weight: .semibold))
-                        Text("de media").foregroundStyle(Color.muted)
+                        Text(group.weighted ? "media ponderada" : "media simple").foregroundStyle(Color.muted)
                         Spacer(minLength: 0)
                         Text(mean.idealLabel)
                         Text(mean.delta).foregroundStyle(mean.pace?.color ?? .muted)

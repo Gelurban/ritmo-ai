@@ -1,6 +1,7 @@
 import { execFile, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
+import { planCode } from './plans.js';
 import { query } from '@anthropic-ai/claude-agent-sdk';
 
 const run = promisify(execFile);
@@ -63,6 +64,14 @@ export function geminiWindows(data) {
   return [windowOf('gemini-weekly', used, w.reset_time)].filter(Boolean);
 }
 
+export function providerSample(provider, data) {
+  switch (provider) {
+    case 'claude': return { windows: claudeWindows(data), plan: planCode(provider, data?.subscription_type) };
+    case 'codex': return { windows: codexWindows(data), plan: planCode(provider, data?.rateLimits?.planType) };
+    case 'antigravity': return { windows: geminiWindows(data), plan: null };
+  }
+}
+
 // Only the CLI should handle a profile's credentials. Never forward provider API keys,
 // gateway overrides, web server secrets or the caller's project configuration.
 function environment() {
@@ -95,7 +104,7 @@ async function readClaude({ binary, profile }, controller) {
   });
   try {
     await session.initializationResult();
-    return claudeWindows(await session[method]({ skipBehaviors: true }));
+    return providerSample('claude', await session[method]({ skipBehaviors: true }));
   } finally {
     controller.abort();
     session.close();
@@ -121,7 +130,7 @@ async function readCodex({ binary, profile }, { signal }) {
         send({ method: 'initialized' });
         send({ id: 2, method: 'account/rateLimits/read' });
       } else if (msg.id === 2) {
-        return codexWindows(msg.result);
+        return providerSample('codex', msg.result);
       }
     }
     throw new Error('RPC closed');
@@ -136,7 +145,7 @@ async function readGemini({ binary, profile }, { signal }) {
   const { stdout } = await run(binary, ['usage', '--json'], {
     env: { ...environment(), HOME: profile }, signal, maxBuffer: 2 * 1024 * 1024,
   });
-  return geminiWindows(JSON.parse(stdout));
+  return providerSample('antigravity', JSON.parse(stdout));
 }
 
 export async function collect(account) {
