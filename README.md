@@ -2,7 +2,7 @@
 
 Ritmo is an early-stage, open-source project for checking weekly AI subscription limits from the Mac menu bar, the macOS desktop and the iPhone Home Screen.
 
-**Available today** — an interactive [design prototype](Docs/demo.html) with fictional accounts and a Swift package that calculates pace and forecasts. Native apps, widgets and the live server connector are still in development.
+**Available today** — a self-hosted [Ritmo Server](Server/README.md) with a private dashboard, an offline [design prototype](Docs/demo.html) with fictional accounts and a Swift package for pace and forecasts. The native apps and widgets are still in development.
 
 ## Try it locally
 
@@ -26,9 +26,9 @@ Select a view, then choose a bar to see how the estimate works. The color shows 
 
 Each subscription has its own reset time. An average across accounts is a display convenience, not a shared pool of credits. A 50% average can hide an exhausted account.
 
-## Planned architecture
+## Self-hosting
 
-A self-hosted service will discover accounts through CLIProxyAPI and read provider-reported limits. Mac and iPhone will receive the same read-only snapshot with opaque account IDs, aliases, remaining fractions, window durations, reset times and sample timestamps. New accounts should appear without a client update. The service must keep management credentials and provider tokens off the clients.
+[Ritmo Server](Server/README.md) uses the local Claude Code, Codex and Antigravity clients. It stores account quotas in SQLite, exposes them to the configured Tailscale identity and keeps CLI profiles on the server. You can add profiles in the private configuration. The dashboard uses the same server on every device.
 
 Use supported provider sign-in methods and check your plan terms. The repository contains no sign-in credentials, authentication files or live account data.
 

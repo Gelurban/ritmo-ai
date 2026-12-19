@@ -14,3 +14,7 @@ xcuserdata/
 *.sqlite*
 auths/
 secrets/
+node_modules/
+Server/config.json
+*.sqlite3*
+Server/data/

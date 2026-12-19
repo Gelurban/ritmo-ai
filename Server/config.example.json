@@ -1,0 +1,28 @@
+{
+  "port": 18437,
+  "intervalSeconds": 300,
+  "tailscaleUser": "you@example.invalid",
+  "accounts": [
+    {
+      "id": "claude-1",
+      "alias": "A",
+      "provider": "claude",
+      "binary": "/usr/local/bin/claude",
+      "profile": "/data/profiles/claude-1"
+    },
+    {
+      "id": "codex-1",
+      "alias": "B",
+      "provider": "codex",
+      "binary": "/usr/local/bin/codex",
+      "profile": "/data/profiles/codex-1"
+    },
+    {
+      "id": "gemini",
+      "alias": "C",
+      "provider": "antigravity",
+      "binary": "/usr/local/bin/agy",
+      "profile": "/data/profiles/gemini"
+    }
+  ]
+}
