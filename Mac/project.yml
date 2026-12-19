@@ -31,7 +31,8 @@ targetTemplates:
     info:
       properties:
         CFBundleDevelopmentRegion: es
-        CFBundleDisplayName: Ritmo
+        CFBundleDisplayName: $(RITMO_DISPLAY_NAME)
+        RitmoURLScheme: $(RITMO_URL_SCHEME)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         RitmoAppGroup: $(RITMO_APP_GROUP)
@@ -58,12 +59,12 @@ targets:
         LSUIElement: true
         CFBundleURLTypes:
           - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
-            CFBundleURLSchemes: [ritmo]
+            CFBundleURLSchemes: [$(RITMO_URL_SCHEME)]
     settings:
       base:
         PRODUCT_NAME: Ritmo
         PRODUCT_MODULE_NAME: RitmoMac
-        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_BUNDLE_ID_PREFIX).mac
+        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_MAC_BUNDLE_ID)
         PROVISIONING_PROFILE_SPECIFIER: $(RITMO_APP_PROVISIONING_PROFILE)
     dependencies:
       - target: RitmoWidgets
@@ -80,7 +81,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_BUNDLE_ID_PREFIX).mac.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(RITMO_MAC_BUNDLE_ID).widgets
         PRODUCT_NAME: RitmoWidgets
         PROVISIONING_PROFILE_SPECIFIER: $(RITMO_WIDGET_PROVISIONING_PROFILE)
         APPLICATION_EXTENSION_API_ONLY: YES

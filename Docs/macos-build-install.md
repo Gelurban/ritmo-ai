@@ -11,6 +11,15 @@ Usa macOS 14 o posterior, Xcode con Swift 6 y el SDK de iOS, Git, Python 3 y Nod
 
 ## Pruebas y revisión visual
 
+Usa Debug para las pruebas locales. Xcode puede registrar la extensión de la carpeta de compilación en macOS, incluso al ejecutar las pruebas sin firma. Para que el widget de escritorio siga asociado a la app instalada, mantén separados los identificadores y enlaces de ambas configuraciones.
+
+| Configuración | App | Widget | Enlaces |
+| --- | --- | --- | --- |
+| Debug (Ritmo Debug) | `<prefijo>.debug.mac` | `<prefijo>.debug.mac.widgets` | `ritmo-debug://` |
+| Release (Ritmo) | `<prefijo>.mac` | `<prefijo>.mac.widgets` | `ritmo://` |
+
+Si un widget deja de actualizarse después de compilar, comprueba la ruta con `pluginkit -mAvv -i "<prefijo>.mac.widgets"`. La copia instalada debe apuntar a `/Applications/Ritmo.app/Contents/PlugIns/RitmoWidgets.appex`. Sustituye `<prefijo>` por el valor de `RITMO_BUNDLE_ID_PREFIX`.
+
 ```sh
 swift test
 (cd Server && npm test)

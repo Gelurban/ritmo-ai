@@ -1,9 +1,13 @@
 import Foundation
 
+// Both Mac targets declare the same scheme. Other clients keep the public links.
+private let linkScheme = Bundle.main.object(forInfoDictionaryKey: "RitmoURLScheme") as? String == "ritmo-debug"
+    ? "ritmo-debug" : "ritmo"
+
 public enum Provider: String, Codable, CaseIterable, Sendable {
     case claude, codex, antigravity
 
-    public var groupURL: URL { URL(string: "ritmo://group")!.appendingPathComponent(rawValue) }
+    public var groupURL: URL { URL(string: "\(linkScheme)://group")!.appendingPathComponent(rawValue) }
 
     public var weekly: QuotaGroup {
         switch self {
@@ -293,12 +297,12 @@ public struct QuotaSnapshot: Sendable {
     }
 
     public func rowID(for url: URL) -> QuotaRow.ID? {
-        guard url.scheme == "ritmo", url.host == "row", url.port == nil,
+        guard url.scheme == linkScheme, url.host == "row", url.port == nil,
               url.user == nil, url.password == nil, url.query == nil, url.fragment == nil else { return nil }
         return groups.lazy.flatMap(\.rows).first { $0.url == url }?.id
     }
 
-    public static let summaryURL = URL(string: "ritmo://summary")!
+    public static let summaryURL = URL(string: "\(linkScheme)://summary")!
 }
 
 extension QuotaRow {
@@ -307,6 +311,6 @@ extension QuotaRow {
         guard !token.isEmpty, token.allSatisfy({
             $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_")
         }) else { return QuotaSnapshot.summaryURL }
-        return URL(string: "ritmo://row")!.appendingPathComponent(token)
+        return URL(string: "\(linkScheme)://row")!.appendingPathComponent(token)
     }
 }

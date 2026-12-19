@@ -16,7 +16,7 @@ struct PresentationCoordinator {
     private var fromWidget = false
 
     mutating func open(_ url: URL, hasAnchor: Bool) -> Request? {
-        guard url.scheme == "ritmo" else { return nil }
+        guard url.scheme == QuotaSnapshot.summaryURL.scheme else { return nil }
         pendingURL = url
         fromWidget = true
         return resolve(hasAnchor: hasAnchor)

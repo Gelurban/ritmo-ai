@@ -5,6 +5,14 @@ RITMO_APP_PROVISIONING_PROFILE =
 RITMO_WIDGET_PROVISIONING_PROFILE =
 #include? "Local.xcconfig"
 
+// Xcode registers even temporary test hosts and their embedded extensions.
+RITMO_MAC_BUNDLE_ID = $(RITMO_BUNDLE_ID_PREFIX).mac
+RITMO_MAC_BUNDLE_ID[config=Debug] = $(RITMO_BUNDLE_ID_PREFIX).debug.mac
+RITMO_DISPLAY_NAME = Ritmo
+RITMO_DISPLAY_NAME[config=Debug] = Ritmo Debug
+RITMO_URL_SCHEME = ritmo
+RITMO_URL_SCHEME[config=Debug] = ritmo-debug
+
 DEVELOPMENT_TEAM = $(RITMO_TEAM_ID)
 SWIFT_VERSION = 6.0
 SWIFT_STRICT_CONCURRENCY = complete

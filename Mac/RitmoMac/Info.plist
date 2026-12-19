@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleDisplayName</key>
-	<string>Ritmo</string>
+	<string>$(RITMO_DISPLAY_NAME)</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,7 +25,7 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>ritmo</string>
+				<string>$(RITMO_URL_SCHEME)</string>
 			</array>
 		</dict>
 	</array>
@@ -35,5 +35,7 @@
 	<true/>
 	<key>RitmoAppGroup</key>
 	<string>$(RITMO_APP_GROUP)</string>
+	<key>RitmoURLScheme</key>
+	<string>$(RITMO_URL_SCHEME)</string>
 </dict>
 </plist>

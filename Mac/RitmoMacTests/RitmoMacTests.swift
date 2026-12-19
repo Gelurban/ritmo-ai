@@ -6,6 +6,26 @@ import RitmoUI
 import Foundation
 @testable import RitmoMac
 
+@Test func widgetAndHostUseMatchingBuildIdentities() throws {
+    let app = Bundle.main
+    let plugins = try #require(app.builtInPlugInsURL)
+    let widget = try #require(Bundle(url: plugins.appending(path: "RitmoWidgets.appex")))
+    let appID = try #require(app.bundleIdentifier)
+    #expect(widget.bundleIdentifier == appID + ".widgets")
+    #if DEBUG
+    #expect(appID.hasSuffix(".debug.mac"))
+    let scheme = "ritmo-debug"
+    #else
+    #expect(!appID.hasSuffix(".debug.mac"))
+    let scheme = "ritmo"
+    #endif
+    let types = try #require(app.infoDictionary?["CFBundleURLTypes"] as? [[String: Any]])
+    #expect(types.first?["CFBundleURLSchemes"] as? [String] == [scheme])
+    #expect(widget.infoDictionary?["RitmoURLScheme"] as? String == scheme)
+    #expect(QuotaSnapshot.summaryURL.scheme == scheme)
+    #expect(Provider.codex.groupURL.scheme == scheme)
+}
+
 @Test func statusItemWidthsAndWarnings() {
     let providers = DemoFixture.snapshot.providers
     let normal = StatusImage(providers: providers, compact: false)
@@ -28,8 +48,9 @@ import Foundation
         #expect(state.expanded == nil)
         #expect(!state.goBack())
     }
-    for value in ["ritmo://summary", "ritmo://row/unknown", "ritmo://row/d02?x", "ritmo://row/d02/extra",
-                  "ritmo://row/d02#test", "ritmo://row", "other://row/d02"] {
+    let scheme = try #require(QuotaSnapshot.summaryURL.scheme)
+    for value in ["\(scheme)://summary", "\(scheme)://row/unknown", "\(scheme)://row/d02?x", "\(scheme)://row/d02/extra",
+                  "\(scheme)://row/d02#test", "\(scheme)://row", "other://row/d02"] {
         let url = try #require(URL(string: value))
         #expect(snapshot.rowID(for: url) == nil)
     }
@@ -282,8 +303,9 @@ import Foundation
         state.show(row: request.row, provider: request.provider)
         #expect(state.page == .summary && state.highlightedProvider == provider && state.expanded == nil)
     }
-    for value in ["ritmo://group/unknown", "ritmo://group/codex?extra", "ritmo://group/claude/a",
-                  "ritmo://row/expired", "ritmo://settings"] {
+    let scheme = try #require(QuotaSnapshot.summaryURL.scheme)
+    for value in ["\(scheme)://group/unknown", "\(scheme)://group/codex?extra", "\(scheme)://group/claude/a",
+                  "\(scheme)://row/expired", "\(scheme)://settings"] {
         let url = try #require(URL(string: value))
         let result = coordinator.open(url, hasAnchor: false)
         let request = try #require(result)

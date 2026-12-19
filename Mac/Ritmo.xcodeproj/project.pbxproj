@@ -458,7 +458,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_MAC_BUNDLE_ID)";
 				PRODUCT_MODULE_NAME = RitmoMac;
 				PRODUCT_NAME = Ritmo;
 				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_APP_PROVISIONING_PROFILE)";
@@ -479,7 +479,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac.widgets";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_MAC_BUNDLE_ID).widgets";
 				PRODUCT_NAME = RitmoWidgets;
 				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_WIDGET_PROVISIONING_PROFILE)";
 				SDKROOT = macosx;
@@ -500,7 +500,7 @@
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac.widgets";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_MAC_BUNDLE_ID).widgets";
 				PRODUCT_NAME = RitmoWidgets;
 				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_WIDGET_PROVISIONING_PROFILE)";
 				SDKROOT = macosx;
@@ -520,7 +520,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_BUNDLE_ID_PREFIX).mac";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(RITMO_MAC_BUNDLE_ID)";
 				PRODUCT_MODULE_NAME = RitmoMac;
 				PRODUCT_NAME = Ritmo;
 				PROVISIONING_PROFILE_SPECIFIER = "$(RITMO_APP_PROVISIONING_PROFILE)";

@@ -23,7 +23,7 @@ Con el panel abierto, ⌘R consulta el servidor y ⌘, abre Ajustes. Tab y Mayú
 ## Validación con firma
 
 1. Copia `Config/Local.xcconfig.example` a `Config/Local.xcconfig`. El archivo local está excluido de Git. Descomenta las tres variables y sustituye los marcadores por el equipo de desarrollo, un prefijo de identificadores propio y el identificador de un App Group autorizado para ambos productos.
-2. Comprueba en Xcode que la firma de la app (sufijo `.mac`) y de la extensión (sufijo `.mac.widgets`) autoriza el mismo grupo. Conserva los valores privados únicamente en la configuración local. Si cambias el proyecto, edita `project.yml` y regenera.
+2. Comprueba en Xcode que la app y la extensión tienen acceso al mismo grupo. En Debug los identificadores terminan en `.debug.mac` y `.debug.mac.widgets`. Si usas perfiles explícitos, configura los de Debug para esos identificadores. Conserva los valores privados únicamente en la configuración local. Si cambias el proyecto, edita `project.yml` y regenera.
 3. Con las identidades y perfiles instalados, compila con firma.
 
 ```sh
@@ -31,4 +31,4 @@ xcodegen generate
 xcodebuild -project Ritmo.xcodeproj -scheme RitmoMac -configuration Debug -destination 'platform=macOS' CODE_SIGNING_ALLOWED=YES build
 ```
 
-Abre Ritmo.app y añade Ritmo desde «Editar widgets» en el escritorio. Comprueba que la demostración se identifica como tal en ambos destinos. Al conectar un servidor, el widget debe mostrar índices de cuenta. Activa «Mostrar alias en widgets» en Ajustes y comprueba la siguiente actualización. Al desvincular, verifica que el widget vuelve a pedir una conexión. WidgetKit decide cuándo aplicar la recarga solicitada por la app.
+Abre la app recién compilada y añade Ritmo Debug desde «Editar widgets» en el escritorio. Comprueba que la demostración se identifica como tal en ambos destinos. Al conectar un servidor, el widget debe mostrar índices de cuenta. Activa «Mostrar alias en widgets» en Ajustes y comprueba la siguiente actualización. Al desvincular, verifica que el widget vuelve a pedir una conexión. WidgetKit decide cuándo aplicar la recarga solicitada por la app.
